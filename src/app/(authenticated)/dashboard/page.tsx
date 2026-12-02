@@ -22,12 +22,21 @@ export default function DashboardPage() {
   const [savedEvents, setSavedEvents] = useState<Event[]>([]);
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
   const [selectedTicketEvent, setSelectedTicketEvent] = useState<Event | null>(null);
   const { reduced } = useReducedMotionSafe();
 
+  const handleRetry = () => {
+    setLoadError(null);
+    setLoading(true);
+    setReloadTick((prev) => prev + 1);
+  };
+
   useEffect(() => {
+    let active = true;
+
     async function loadDashboardData() {
-      setLoading(true);
       try {
         const [profileRes, registeredRes, savedRes, recsRes] = await Promise.allSettled([
           getUserProfile(),
@@ -35,6 +44,8 @@ export default function DashboardPage() {
           getSavedEvents(),
           getRecommendations(),
         ]);
+
+        if (!active) return;
 
         if (profileRes.status === "fulfilled" && profileRes.value) {
           setProfile(profileRes.value);
@@ -48,15 +59,40 @@ export default function DashboardPage() {
         if (recsRes.status === "fulfilled" && recsRes.value) {
           setRecommendations(recsRes.value);
         }
-      } catch (err) {
-        console.error("Dashboard data load error:", err);
+
+        if (
+          profileRes.status === "rejected" &&
+          registeredRes.status === "rejected" &&
+          savedRes.status === "rejected" &&
+          recsRes.status === "rejected"
+        ) {
+          setLoadError("Unable to reach the campus backend. Showing workspace shortcuts only.");
+        }
+      } catch {
+        if (active) {
+          setLoadError("Unable to load dashboard data. Please try again.");
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
-    loadDashboardData();
-  }, []);
+    void loadDashboardData();
+    return () => {
+      active = false;
+    };
+  }, [reloadTick]);
+
+  useEffect(() => {
+    if (!selectedTicketEvent) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedTicketEvent(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedTicketEvent]);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -119,26 +155,62 @@ export default function DashboardPage() {
 
   const primaryTicket = registeredEvents[0] || null;
 
+  if (loading) {
+    return (
+      <div
+        className="min-h-dvh py-8 sm:py-10"
+        style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}
+      >
+        <Container>
+          <div className="space-y-8 animate-pulse" aria-busy="true" aria-label="Loading dashboard">
+            <div className="h-32 sm:h-36 rounded-3xl surface border border-[var(--border-default)]" />
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-28 rounded-2xl surface border border-[var(--border-default)]" />
+              ))}
+            </div>
+            <div className="h-44 rounded-3xl surface border border-[var(--border-default)]" />
+          </div>
+        </Container>
+      </div>
+    );
+  }
+
   return (
     <div
-      className="min-h-screen py-8 sm:py-10"
+      className="min-h-dvh py-8 sm:py-10"
       style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}
     >
       <Container>
         <div className="space-y-8">
+          {loadError && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 flex flex-wrap items-center justify-between gap-3"
+            >
+              <p className="text-xs font-mono text-rose-800 dark:text-rose-200">{loadError}</p>
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="btn-secondary min-h-[44px] px-4 py-2 text-xs font-mono cursor-pointer shrink-0"
+              >
+                Retry
+              </button>
+            </div>
+          )}
           {/* ── Briefing Header ── */}
           <div className="surface rounded-3xl p-6 sm:p-8 border border-[var(--border-default)] shadow-sm paper-crease relative overflow-hidden">
             <div className="washi-tape top-[-7px] left-12 w-24" />
 
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="w-2 h-2 rounded-full bg-[var(--agent-event)] animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-[var(--agent-event)] animate-pulse shrink-0" />
                   <span className="text-mono text-[11px] text-[var(--text-muted)]">
                     CAMPUS NODE // ACTIVE SESSION
                   </span>
                 </div>
-                <h1 className="font-display font-extrabold text-2xl sm:text-4xl text-[var(--text-primary)] tracking-tight">
+                <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[var(--text-primary)] tracking-tight break-words">
                   {getGreeting()}, {profile?.name?.split(" ")[0] || "Scholar"}
                 </h1>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
@@ -146,16 +218,16 @@ export default function DashboardPage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <Link
                   href="/agents/event/events"
-                  className="btn-primary px-5 py-2 text-xs font-semibold shadow-md shadow-purple-500/20"
+                  className="btn-primary min-h-[44px] inline-flex items-center justify-center px-5 py-2 text-xs font-semibold shadow-md shadow-purple-500/20"
                 >
                   Explore Events →
                 </Link>
                 <Link
                   href="/agents/event/my-tickets"
-                  className="btn-secondary px-4 py-2 text-xs font-medium"
+                  className="btn-secondary min-h-[44px] inline-flex items-center justify-center px-4 py-2 text-xs font-medium"
                 >
                   Ticket Wallet
                 </Link>
@@ -164,8 +236,8 @@ export default function DashboardPage() {
           </div>
 
           {/* ── Staggered Count-Up Telemetry ── */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="surface p-5 rounded-2xl border border-[var(--border-default)] shadow-sm">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="surface p-5 rounded-2xl border border-[var(--border-default)] shadow-sm min-w-0">
               <span className="text-mono text-[10px] text-[var(--agent-event)] font-bold">REGISTERED PASSES</span>
               <div className="font-display font-extrabold text-2xl sm:text-3xl text-[var(--text-primary)] mt-1">
                 <Odometer value={registeredEvents.length} />
@@ -181,20 +253,20 @@ export default function DashboardPage() {
               <span className="text-[11px] text-[var(--text-muted)] mt-0.5 block">In your watchlist</span>
             </div>
 
-            <div className="surface p-5 rounded-2xl border border-[var(--border-default)] shadow-sm">
-              <span className="text-mono text-[10px] text-[var(--agent-placement)] font-bold">NEURAL MATCH</span>
+            <div className="surface p-5 rounded-2xl border border-[var(--border-default)] shadow-sm min-w-0">
+              <span className="text-mono text-[10px] text-[var(--agent-placement)] font-bold">RECOMMENDED EVENTS</span>
               <div className="font-display font-extrabold text-2xl sm:text-3xl text-[var(--text-primary)] mt-1">
-                <Odometer value={94} suffix="%" />
+                <Odometer value={recommendations.length} />
               </div>
-              <span className="text-[11px] text-[var(--text-muted)] mt-0.5 block">Profile interest fit</span>
+              <span className="text-[11px] text-[var(--text-muted)] mt-0.5 block">Tailored to profile</span>
             </div>
 
-            <div className="surface p-5 rounded-2xl border border-[var(--border-default)] shadow-sm">
-              <span className="text-mono text-[10px] text-[var(--agent-health)] font-bold">SYSTEM STATUS</span>
+            <div className="surface p-5 rounded-2xl border border-[var(--border-default)] shadow-sm min-w-0">
+              <span className="text-mono text-[10px] text-[var(--agent-health)] font-bold">SPECIALISTS</span>
               <div className="font-display font-extrabold text-2xl sm:text-3xl text-[var(--text-primary)] mt-1">
-                24/7
+                4 Active
               </div>
-              <span className="text-[11px] text-[var(--text-muted)] mt-0.5 block">All agents online</span>
+              <span className="text-[11px] text-[var(--text-muted)] mt-0.5 block">Agent modules ready</span>
             </div>
           </div>
 
@@ -219,17 +291,19 @@ export default function DashboardPage() {
                         NEXT UPCOMING EVENT ENTRY PASS
                       </span>
                     </div>
-                    <h3 className="font-display font-extrabold text-xl sm:text-2xl text-[var(--text-primary)]">
+                    <h2 className="font-display font-extrabold text-xl sm:text-2xl text-[var(--text-primary)] break-words">
                       {primaryTicket.title}
-                    </h3>
+                    </h2>
                     <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
                       Venue: {primaryTicket.venue} • {primaryTicket.datetime}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-4 shrink-0">
+                  <div className="flex flex-wrap items-center gap-4 shrink-0">
                     <button
+                      type="button"
                       onClick={() => setSelectedTicketEvent(primaryTicket)}
+                      aria-label={`Enlarge QR pass for ${primaryTicket.title}`}
                       className="p-3 rounded-2xl bg-white border border-stone-200 shadow-md hover:scale-105 transition-transform cursor-pointer"
                       title="Tap to enlarge QR Pass"
                     >
@@ -240,8 +314,9 @@ export default function DashboardPage() {
                       />
                     </button>
                     <button
+                      type="button"
                       onClick={() => setSelectedTicketEvent(primaryTicket)}
-                      className="btn-primary px-5 py-2.5 text-xs font-semibold"
+                      className="btn-primary min-h-[44px] px-5 py-2.5 text-xs font-semibold"
                     >
                       Present QR Pass
                     </button>
@@ -261,25 +336,25 @@ export default function DashboardPage() {
 
           {/* ── 4 Specialized Agent Workbench Tiles ── */}
           <div>
-            <div className="text-mono text-xs font-bold text-[var(--text-muted)] mb-3">
+            <h2 className="text-mono text-xs font-bold text-[var(--text-muted)] mb-3">
               SPECIALIZED AGENT WORKBENCH
-            </div>
+            </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
               {agentsList.map((agent) => (
                 <Link
                   key={agent.id}
                   href={agent.href}
-                  className="surface rounded-2xl p-5 border border-[var(--border-default)] shadow-sm hover:shadow-md hover:border-[var(--border-hover)] transition-all flex flex-col justify-between group"
+                  className="surface rounded-2xl p-5 border border-[var(--border-default)] shadow-sm hover:shadow-md hover:border-[var(--border-hover)] transition-all flex flex-col justify-between group min-w-0"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
                       <AgentGlyph type={agent.id} className="w-5 h-5" />
                       <span className="text-[10px] font-mono text-[var(--text-muted)]">{agent.badge}</span>
                     </div>
-                    <h4 className="font-display font-bold text-base text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                    <h3 className="font-display font-bold text-base text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
                       {agent.title}
-                    </h4>
+                    </h3>
                     <p className="text-xs text-[var(--text-secondary)] mt-1 line-clamp-2">
                       {agent.description}
                     </p>
@@ -302,6 +377,7 @@ export default function DashboardPage() {
           <div
             role="dialog"
             aria-modal="true"
+            aria-labelledby="dashboard-qr-title"
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
             <div
@@ -313,20 +389,20 @@ export default function DashboardPage() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="surface ticket-notch rounded-3xl p-8 border border-[var(--border-default)] shadow-2xl relative z-10 max-w-sm w-full text-center paper-crease"
+              className="surface ticket-notch rounded-3xl p-6 sm:p-8 border border-[var(--border-default)] shadow-2xl relative z-10 max-w-sm w-full max-h-[90dvh] overflow-y-auto text-center paper-crease"
             >
               <span className="text-mono text-[10px] text-[var(--agent-event)] font-bold">
                 DOOR CAMERA VERIFICATION PASSPORT
               </span>
-              <h3 className="font-display font-extrabold text-lg text-[var(--text-primary)] mt-1">
+              <h2 id="dashboard-qr-title" className="font-display font-extrabold text-lg text-[var(--text-primary)] mt-1">
                 {selectedTicketEvent.title}
-              </h3>
+              </h2>
               <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                 {selectedTicketEvent.venue}
               </p>
 
               {/* High-Contrast Brightness Hint Box for Scanner */}
-              <div className="my-6 p-4 rounded-2xl bg-white shadow-xl inline-block border-2 border-stone-200">
+              <div className="my-6 p-4 rounded-2xl bg-white shadow-xl inline-block border-2 border-stone-200 max-w-full">
                 <QRCodeSVG
                   value={`campus-ai:ticket:${profile?.id || 0}:${selectedTicketEvent.id}`}
                   size={180}
@@ -339,8 +415,9 @@ export default function DashboardPage() {
               </div>
 
               <button
+                type="button"
                 onClick={() => setSelectedTicketEvent(null)}
-                className="btn-secondary w-full py-2.5 text-xs font-semibold"
+                className="btn-secondary w-full min-h-[44px] py-2.5 text-xs font-semibold"
               >
                 Done
               </button>

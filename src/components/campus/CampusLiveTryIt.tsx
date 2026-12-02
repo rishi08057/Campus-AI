@@ -5,44 +5,70 @@ import { CampusAgentType, campusAgentColors } from "./AgentGlyphs";
 
 export function CampusLiveTryIt() {
   const [search, setSearch] = useState("");
-  const [executedOutput, setExecutedOutput] = useState<string | null>(
-    "Found 'Campus HackNova 2026' (Tech Lab 4) & 'AI Sprint'. 4-member teams eligible. One-click RSVP ready."
+  const [activeAgent, setActiveAgent] = useState<CampusAgentType>("event");
+  const [executedOutput, setExecutedOutput] = useState<string>(
+    "Sample Event Agent preview: search upcoming workshops or hackathons by topic, then RSVP to generate a QR ticket pass."
   );
 
   const presets = [
     {
       label: "Find Hackathons",
-      query: "Find AI/ML hackathons with team registration open",
-      reply: "Found 'Campus HackNova 2026' (Tech Lab 4) & 'AI Sprint'. 4-member teams eligible. One-click RSVP ready.",
+      query: "Find hackathons or technical workshops on campus",
+      reply:
+        "Sample Event Agent preview: search upcoming workshops or hackathons by topic, then RSVP to generate a QR ticket pass.",
       agent: "event" as CampusAgentType,
     },
     {
-      label: "Library Hours",
-      query: "What are the central library hours during exam week?",
-      reply: "Central Reading Room remains open 24/7 with active security. IEEE/ACM portals accessible on campus Wi-Fi.",
+      label: "Handbook Help",
+      query: "How do I ask about exam schedules or policies?",
+      reply:
+        "Sample Support Agent preview: use the chat terminal to query academic rules, faculty office hours, and campus building locations.",
       agent: "support" as CampusAgentType,
     },
     {
-      label: "Placement Drives",
-      query: "Which tech companies are hiring for SDE interns this month?",
-      reply: "Google & Microsoft drives open next week. CGPA cutoff 7.5. Your profile has an 88% skills match.",
+      label: "Placement Prep",
+      query: "How can I prepare for technical interviews and drives?",
+      reply:
+        "Sample Placement Agent preview: review aptitude modules, mock interview prompts, and resume keyword checklists.",
       agent: "placement" as CampusAgentType,
     },
     {
-      label: "Book Counseling",
-      query: "I'm feeling burnt out before finals. Can I book counseling?",
-      reply: "Confidential 1-on-1 counseling is open at Wellness Center, Rm 102. Or start a 4-minute box breathing loop now.",
+      label: "Breathing Break",
+      query: "I need a calming breathing break before exams",
+      reply:
+        "Sample Health Agent preview: open the 4-4-4 Box Breathing pacer and optional Web Audio sine-wave soundscapes.",
       agent: "health" as CampusAgentType,
     },
   ];
 
-  const handleSelectPreset = (preset: typeof presets[0]) => {
+  const handleSelectPreset = (preset: (typeof presets)[0]) => {
     setSearch(preset.query);
+    setActiveAgent(preset.agent);
     setExecutedOutput(preset.reply);
   };
 
+  const handleQuerySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = search.trim().toLowerCase();
+    if (!q) return;
+
+    if (/(breath|stress|calm|audio|health|wellness|counsel|sleep|anxi)/.test(q)) {
+      setActiveAgent("health");
+      setExecutedOutput(presets[3].reply);
+    } else if (/(job|intern|resume|ats|place|interview|career|drive|aptitude)/.test(q)) {
+      setActiveAgent("placement");
+      setExecutedOutput(presets[2].reply);
+    } else if (/(library|exam|handbook|faculty|policy|office|wifi|rule|support)/.test(q)) {
+      setActiveAgent("support");
+      setExecutedOutput(presets[1].reply);
+    } else {
+      setActiveAgent("event");
+      setExecutedOutput(presets[0].reply);
+    }
+  };
+
   return (
-    <section id="demo" className="relative py-24 border-t border-[var(--border-default)]" style={{ backgroundColor: "var(--bg-canvas)" }}>
+    <section id="demo" className="scroll-mt-20 relative py-24 border-t border-[var(--border-default)]" style={{ backgroundColor: "var(--bg-canvas)" }}>
       <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="max-w-2xl mx-auto text-center mb-14">
@@ -82,12 +108,13 @@ export function CampusLiveTryIt() {
 
           {/* Preset Query Chips */}
           <div className="p-4 border-b border-[var(--border-default)] bg-[var(--bg-surface)] flex flex-wrap gap-2 items-center">
-            <span className="text-[11px] font-mono text-[var(--text-muted)] mr-2">QUICK TEST:</span>
+            <span className="text-[11px] font-mono text-[var(--text-muted)] mr-1">QUICK TEST:</span>
             {presets.map((preset) => (
               <button
+                type="button"
                 key={preset.label}
                 onClick={() => handleSelectPreset(preset)}
-                className="px-3 py-1 rounded-xl text-xs font-medium border border-[var(--border-default)] surface hover:border-[var(--border-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer select-none flex items-center gap-1.5"
+                className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-medium border border-[var(--border-default)] surface hover:border-[var(--border-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer select-none flex items-center gap-1.5"
               >
                 <span
                   className="w-1.5 h-1.5 rounded-full"
@@ -100,34 +127,56 @@ export function CampusLiveTryIt() {
 
           {/* Embedded Command Input */}
           <div className="p-4 bg-[var(--bg-surface)]">
-            <div className="flex items-center px-4 py-3 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-default)]">
-              <span className="text-[var(--text-muted)] mr-3 select-none font-mono">✎</span>
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Ask any question across campus..."
-                className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none font-mono"
-              />
-            </div>
+            <form
+              onSubmit={handleQuerySubmit}
+              className="flex flex-wrap sm:flex-nowrap items-center gap-2 px-3 sm:px-4 py-2 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-default)] min-w-0"
+            >
+              <div className="flex items-center flex-1 min-w-0">
+                <span className="text-[var(--text-muted)] mr-2.5 select-none font-mono shrink-0" aria-hidden="true">✎</span>
+                <input
+                  type="text"
+                  aria-label="Ask any question across campus"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Try a query (e.g., hackathon, library, resume, breathing)..."
+                  className="w-full min-w-0 py-1.5 bg-transparent text-base sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none font-mono"
+                />
+              </div>
+              <button
+                type="submit"
+                className="btn-primary min-h-[44px] px-4 py-2 text-xs font-semibold shrink-0 cursor-pointer"
+              >
+                Preview →
+              </button>
+            </form>
 
-            {/* Simulated Live Output Response */}
-            <div className="mt-4 p-5 surface-elevated rounded-2xl border border-[var(--border-default)] relative">
-              <div className="flex items-center justify-between pb-3 mb-3 border-b border-[var(--border-default)]">
-                <span className="text-mono text-[10px] text-[var(--agent-event)] font-bold flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[var(--agent-event)] animate-pulse" />
-                  AUTONOMOUS AGENT SYNTHESIS
+            {/* Sample Agent Output Preview */}
+            <div className="mt-4 p-4 sm:p-5 surface-elevated rounded-2xl border border-[var(--border-default)] relative">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[var(--border-default)]">
+                <span
+                  className="text-mono text-[10px] font-bold flex items-center gap-1.5 capitalize"
+                  style={{ color: campusAgentColors[activeAgent].hex }}
+                >
+                  <span
+                    className="w-2 h-2 rounded-full animate-pulse"
+                    style={{ backgroundColor: campusAgentColors[activeAgent].hex }}
+                  />
+                  {activeAgent} Agent Sample Output
                 </span>
-                <span className="text-mono text-[10px] text-[var(--text-muted)]">LATENCY: 142MS</span>
+                <span className="text-mono text-[10px] text-[var(--text-muted)]">INTERACTIVE PREVIEW</span>
               </div>
 
-              <p className="text-sm text-[var(--text-primary)] leading-relaxed">
+              <p className="text-sm text-[var(--text-primary)] leading-relaxed break-words">
                 {executedOutput}
               </p>
 
-              <div className="mt-4 pt-3 border-t border-[var(--border-default)] flex items-center justify-between">
-                <span className="text-[11px] font-mono text-[var(--text-muted)]">Offline Token Verification: Verified</span>
-                <span className="text-xs font-bold font-mono text-[var(--accent)]">RAG Confidence: 99.4%</span>
+              <div className="mt-4 pt-3 border-t border-[var(--border-default)] flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-mono text-[var(--text-muted)]">
+                  Simulated preview — sign in for live API chat
+                </span>
+                <span className="text-xs font-bold font-mono text-[var(--accent)] capitalize">
+                  Domain: {activeAgent}
+                </span>
               </div>
             </div>
           </div>

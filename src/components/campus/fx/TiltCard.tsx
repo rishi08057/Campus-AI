@@ -56,7 +56,7 @@ export function TiltCard({
   }, [isEnabled, x, y]);
 
   return (
-    <div style={{ perspective: 1000 }} className="inline-block w-full">
+    <div style={{ perspective: 1000 }} className="block w-full min-w-0">
       <motion.div
         ref={cardRef}
         style={{
@@ -64,7 +64,7 @@ export function TiltCard({
           rotateY: isEnabled ? rotateY : 0,
           ...style,
         }}
-        className={className}
+        className={`min-w-0 ${className}`}
       >
         {children}
       </motion.div>

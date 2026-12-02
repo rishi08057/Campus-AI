@@ -40,35 +40,40 @@ export function CampusFAQ() {
                 key={faq.id}
                 className="surface rounded-2xl border border-[var(--border-default)] shadow-sm overflow-hidden paper-crease transition-all"
               >
-                <button
-                  type="button"
-                  onClick={() => toggle(faq.id)}
-                  aria-expanded={isOpen}
-                  className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer select-none"
-                >
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: agentColor }}
-                    />
-                    <h3 className="font-display font-bold text-sm sm:text-base text-[var(--text-primary)]">
-                      {faq.question}
-                    </h3>
-                  </div>
-
-                  {/* Ink Plus Icon that rotates into a cross */}
-                  <div
-                    className={`w-6 h-6 rounded-full surface-elevated border border-[var(--border-default)] flex items-center justify-center text-xs font-mono text-[var(--text-muted)] shrink-0 transition-transform duration-300 ${
-                      isOpen ? "rotate-45" : "rotate-0"
-                    }`}
+                <h3 className="m-0 text-sm sm:text-base font-display font-bold">
+                  <button
+                    type="button"
+                    onClick={() => toggle(faq.id)}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${faq.id}`}
+                    className="w-full p-5 sm:p-6 min-h-[44px] text-left flex items-center justify-between gap-4 cursor-pointer select-none"
                   >
-                    +
-                  </div>
-                </button>
+                    <span className="flex items-center gap-3 min-w-0">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: agentColor }}
+                      />
+                      <span className="font-display font-bold text-sm sm:text-base text-[var(--text-primary)] break-words">
+                        {faq.question}
+                      </span>
+                    </span>
+
+                    {/* Ink Plus Icon that rotates into a cross */}
+                    <span
+                      aria-hidden="true"
+                      className={`w-6 h-6 rounded-full surface-elevated border border-[var(--border-default)] flex items-center justify-center text-xs font-mono text-[var(--text-muted)] shrink-0 transition-transform duration-300 ${
+                        isOpen ? "rotate-45" : "rotate-0"
+                      }`}
+                    >
+                      +
+                    </span>
+                  </button>
+                </h3>
 
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div
+                      id={`faq-panel-${faq.id}`}
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}

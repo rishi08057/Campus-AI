@@ -18,6 +18,13 @@ export default function EventsPage() {
   const [activeFilter, setActiveFilter] = useState<EventsFilter>("all");
   const [savedEventIds, setSavedEventIds] = useState<number[]>([]);
   const [registeredEventIds, setRegisteredEventIds] = useState<number[]>([]);
+  const [reloadTick, setReloadTick] = useState(0);
+
+  const handleRetry = () => {
+    setError(null);
+    setLoading(true);
+    setReloadTick((prev) => prev + 1);
+  };
 
   useEffect(() => {
     let active = true;
@@ -61,7 +68,7 @@ export default function EventsPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadTick]);
 
   const categories = useMemo(() => {
     const uniqueCategories = Array.from(new Set(events.map((event) => event.category).filter(Boolean)));
@@ -85,16 +92,16 @@ export default function EventsPage() {
   }, [events, search, activeFilter]);
 
   return (
-    <div className="py-8 sm:py-12" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+    <div className="min-h-dvh py-8 sm:py-12 min-w-0" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
       <Container>
         <div className="space-y-8">
           {/* Header */}
           <div className="space-y-2 border-b border-[var(--border-default)] pb-6">
             <div className="inline-flex items-center gap-2 font-mono text-xs text-[var(--agent-event)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--agent-event)] animate-pulse" />
-              <span>LIVE SENSOR RADAR // 2.4k TOKENS SYNCED</span>
+              <span>CAMPUS EVENT DIRECTORY</span>
             </div>
-            <h1 className="text-3xl font-display font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold tracking-tight text-[var(--text-primary)]">
               Campus Event Directory
             </h1>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
@@ -123,6 +130,7 @@ export default function EventsPage() {
             events={filteredEvents}
             isLoading={loading}
             error={error}
+            onRetry={handleRetry}
             savedEventIds={savedEventIds}
             registeredEventIds={registeredEventIds}
           />

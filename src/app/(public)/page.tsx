@@ -1,5 +1,30 @@
+import type { Metadata } from "next";
 import React from "react";
 import dynamic from "next/dynamic";
+import { siteConfig } from "@/lib/siteConfig";
+
+const LANDING_DESCRIPTION =
+  "CampusAI unites campus events, offline QR passes, academic Q&A, career prep, and private student wellness in one Living Paper workspace.";
+
+export const metadata: Metadata = {
+  title: `${siteConfig.siteName} - ${siteConfig.siteTagline}`,
+  description: LANDING_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.siteName,
+    title: `${siteConfig.siteName} - ${siteConfig.siteTagline}`,
+    description: LANDING_DESCRIPTION,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.siteName} - ${siteConfig.siteTagline}`,
+    description: LANDING_DESCRIPTION,
+  },
+};
 import { CampusHero } from "@/components/campus/CampusHero";
 import { CampusLiveTicker } from "@/components/campus/CampusLiveTicker";
 import { LandingClientShell } from "@/components/campus/LandingClientShell";
@@ -34,11 +59,6 @@ const CampusMetrics = dynamic(
   { ssr: true }
 );
 
-const CampusTestimonials = dynamic(
-  () => import("@/components/campus/CampusTestimonials").then((m) => m.CampusTestimonials),
-  { ssr: true }
-);
-
 const CampusFAQ = dynamic(
   () => import("@/components/campus/CampusFAQ").then((m) => m.CampusFAQ),
   { ssr: true }
@@ -70,7 +90,6 @@ export default function CampusAILandingPage() {
       <CampusLiveTryIt />
       <CampusComparison />
       <CampusMetrics />
-      <CampusTestimonials />
       <CampusFAQ />
       <CampusCTA />
     </div>

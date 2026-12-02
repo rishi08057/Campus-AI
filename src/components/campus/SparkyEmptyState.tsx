@@ -12,6 +12,7 @@ interface SparkyEmptyStateProps {
   actionLabel?: string;
   agent?: CampusAgentType;
   className?: string;
+  asHeading?: "h2" | "h3";
 }
 
 /**
@@ -24,7 +25,10 @@ export function SparkyEmptyState({
   actionLabel,
   agent = "event",
   className = "",
+  asHeading = "h2",
 }: SparkyEmptyStateProps) {
+  const HeadingTag = asHeading;
+
   return (
     <div
       className={`surface rounded-3xl p-8 sm:p-12 border border-[var(--border-default)] text-center flex flex-col items-center justify-center paper-crease relative overflow-hidden ${className}`}
@@ -36,9 +40,9 @@ export function SparkyEmptyState({
         <SparkyFallback size="docked" activeAgent={agent} />
       </div>
 
-      <h3 className="font-display font-extrabold text-lg sm:text-xl text-[var(--text-primary)]">
+      <HeadingTag className="font-display font-extrabold text-lg sm:text-xl text-[var(--text-primary)]">
         {title}
-      </h3>
+      </HeadingTag>
 
       <p className="mt-2 text-xs sm:text-sm text-[var(--text-secondary)] max-w-sm mx-auto leading-relaxed">
         {description}
@@ -48,7 +52,7 @@ export function SparkyEmptyState({
         <div className="mt-6">
           <Link
             href={actionHref}
-            className="btn-primary px-5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 shadow-md shadow-purple-500/20"
+            className="btn-primary min-h-[44px] px-5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 shadow-md shadow-purple-500/20"
           >
             <span>{actionLabel}</span>
             <span>→</span>

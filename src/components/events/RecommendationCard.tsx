@@ -5,6 +5,7 @@ import type { Recommendation } from "@/types/recommendation";
 import { getRecommendationLabel } from "@/types/recommendation";
 import { RegistrationModal } from "./RegistrationModal";
 import { saveEvent } from "@/lib/api";
+import { useToast } from "@/components/ui/Toast";
 
 export type RecommendationCardProps = {
   recommendation: Recommendation;
@@ -37,6 +38,7 @@ export function RecommendationCard({
   const [isRegistered, setIsRegistered] = useState(isInitialRegistered);
   const [isSaved, setIsSaved] = useState(isInitialSaved);
   const [isSaving, setIsSaving] = useState(false);
+  const { toast } = useToast();
 
   const label = getRecommendationLabel(reason);
 
@@ -52,9 +54,28 @@ export function RecommendationCard({
       const response = await saveEvent({ userId: 0, eventId: event.id });
       if (response.success) {
         setIsSaved(response.saved);
+        toast({
+          title: response.saved ? "Saved to bookmarks" : "Removed from bookmarks",
+          description: event.title,
+          variant: "success",
+          agent: "event",
+        });
+      } else {
+        toast({
+          title: "Bookmark update failed",
+          description: response.message || "Could not update saved state.",
+          variant: "error",
+          agent: "event",
+        });
       }
     } catch (err) {
       console.error("Failed to save event:", err);
+      toast({
+        title: "Bookmark update failed",
+        description: "Unable to save this event right now. Please try again.",
+        variant: "error",
+        agent: "event",
+      });
     } finally {
       setIsSaving(false);
     }
@@ -87,13 +108,13 @@ export function RecommendationCard({
           </div>
 
           <div className="mt-4 grid gap-2.5 border-t border-[var(--border-default)] pt-3 text-xs sm:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                 VENUE
               </span>
-              <p className="mt-0.5 font-medium text-[var(--text-primary)]">{event.venue}</p>
+              <p className="mt-0.5 font-medium text-[var(--text-primary)] break-words">{event.venue}</p>
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                 SCHEDULE
               </span>
@@ -102,11 +123,12 @@ export function RecommendationCard({
           </div>
         </div>
 
-        <div className="mt-5 flex gap-2.5 border-t border-[var(--border-default)] pt-3.5">
+        <div className="mt-5 flex flex-wrap sm:flex-nowrap gap-2.5 border-t border-[var(--border-default)] pt-3.5">
           <button
+            type="button"
             onClick={() => !isRegistered && setIsModalOpen(true)}
             disabled={isRegistered}
-            className={`flex-1 inline-flex items-center justify-center rounded-lg px-4 py-2 text-xs font-semibold transition ${
+            className={`flex-1 min-h-[44px] inline-flex items-center justify-center rounded-lg px-4 py-2 text-xs font-semibold transition ${
               isRegistered
                 ? "border border-[var(--agent-event)]/40 bg-[var(--agent-event)]/10 text-[var(--agent-event)] cursor-default font-mono"
                 : "btn-primary"
@@ -124,11 +146,13 @@ export function RecommendationCard({
             )}
           </button>
           <button
+            type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className={`inline-flex items-center justify-center rounded-lg border px-3 py-2 transition cursor-pointer ${
+            aria-pressed={isSaved}
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border px-3 py-2 transition cursor-pointer ${
               isSaved
-                ? "border-amber-500/40 bg-amber-500/10 text-amber-600"
+                ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
                 : "border-[var(--border-default)] surface-elevated text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
             }`}
             title={isSaved ? "Unsave event" : "Save event"}

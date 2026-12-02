@@ -17,31 +17,47 @@ export default function MyTicketsPage() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
   const [liftedTicketId, setLiftedTicketId] = useState<number | null>(null);
   const { reduced } = useReducedMotionSafe();
 
+  const handleRetry = () => {
+    setError(null);
+    setLoading(true);
+    setReloadTick((prev) => prev + 1);
+  };
+
   useEffect(() => {
+    let active = true;
+
     async function fetchData() {
       try {
-        setLoading(true);
         const [eventsData, userProfile] = await Promise.all([
           getRegisteredEvents(),
           getUserProfile(),
         ]);
+        if (!active) return;
         setRegisteredEvents(eventsData);
         setUser(userProfile);
         if (eventsData.length > 0) {
           setLiftedTicketId(eventsData[0].id);
         }
-      } catch (err) {
-        setError("Failed to load your tickets. Please try again later.");
+      } catch {
+        if (active) {
+          setError("Failed to load your tickets. Please try again later.");
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
-    fetchData();
-  }, []);
+    void fetchData();
+    return () => {
+      active = false;
+    };
+  }, [reloadTick]);
 
   const handleLift = (id: number) => {
     setLiftedTicketId((prev) => (prev === id ? null : id));
@@ -49,7 +65,7 @@ export default function MyTicketsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen py-12" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+      <div className="min-h-dvh py-12" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
         <Container>
           <div className="animate-pulse space-y-7 max-w-lg mx-auto">
             <div className="h-8 w-60 rounded-lg surface" />
@@ -61,7 +77,7 @@ export default function MyTicketsPage() {
   }
 
   return (
-    <div className="min-h-screen py-8 text-[var(--text-primary)] sm:py-12" style={{ backgroundColor: "var(--bg-canvas)" }}>
+    <div className="min-h-dvh overflow-x-clip py-8 text-[var(--text-primary)] sm:py-12" style={{ backgroundColor: "var(--bg-canvas)" }}>
       <Container>
         <div className="space-y-8 max-w-2xl mx-auto">
           {/* Header */}
@@ -70,22 +86,29 @@ export default function MyTicketsPage() {
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--agent-event)] animate-pulse" />
               <span>APPLE-WALLET DIGITAL STACK · OFFLINE CACHED</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-[var(--text-primary)]">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-display tracking-tight text-[var(--text-primary)]">
               My Digital Ticket Wallet
             </h1>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              Tap any ticket in the stack to lift it forward for gate scanning. Fully verifiable offline.
+              Lift any ticket in the stack for gate scanning. Fully verifiable offline.
             </p>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-5 text-center text-red-400 font-mono text-xs">
-              {error}
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-5 text-center space-y-3">
+              <p className="text-rose-700 dark:text-rose-400 font-mono text-xs">{error}</p>
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="btn-secondary min-h-[44px] px-4 py-2 text-xs font-mono cursor-pointer"
+              >
+                Retry
+              </button>
             </div>
           )}
 
           {/* ── Apple-Wallet Overlapping Stack ── */}
-          {registeredEvents.length > 0 && user ? (
+          {!error && registeredEvents.length > 0 && user ? (
             <div className="pt-4 pb-12 flex flex-col items-center">
               <div className="w-full relative">
                 {registeredEvents.map((event, idx) => {
@@ -95,7 +118,6 @@ export default function MyTicketsPage() {
                   return (
                     <motion.div
                       key={event.id}
-                      onClick={() => handleLift(event.id)}
                       animate={{
                         y: isLifted ? -24 : 0,
                         scale: isLifted ? 1.02 : 1,
@@ -103,7 +125,7 @@ export default function MyTicketsPage() {
                       }}
                       transition={reduced ? { duration: 0.01 } : SPRING_BOUNCE}
                       className={`w-full transition-shadow ${
-                        idx > 0 && !isLifted ? "-mt-48 sm:-mt-56" : "mt-0"
+                        idx > 0 && !isLifted ? "-mt-36 sm:-mt-52" : "mt-0"
                       }`}
                       style={{ position: "relative" }}
                     >
@@ -120,8 +142,7 @@ export default function MyTicketsPage() {
                       <div className="flex justify-center mt-3">
                         <Link
                           href={`/agents/event/tickets/${event.id}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="btn-secondary px-4 py-1.5 text-xs font-semibold shadow-sm inline-flex items-center gap-1.5"
+                          className="btn-secondary min-h-[44px] px-4 py-2 text-xs font-semibold shadow-sm inline-flex items-center gap-1.5"
                         >
                           <span>Full Cryptographic Passport</span>
                           <span>→</span>
@@ -132,7 +153,7 @@ export default function MyTicketsPage() {
                 })}
               </div>
             </div>
-          ) : (
+          ) : !error ? (
             <SparkyEmptyState
               title="Your ticket wallet is empty"
               description="Browse the campus directory and RSVP to hackathons or symposiums to generate your digital passes."
@@ -140,7 +161,7 @@ export default function MyTicketsPage() {
               actionLabel="Find Campus Events"
               agent="event"
             />
-          )}
+          ) : null}
         </div>
       </Container>
     </div>

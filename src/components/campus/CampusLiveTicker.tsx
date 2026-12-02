@@ -60,7 +60,7 @@ export function CampusLiveTicker() {
             />
           </span>
           <span className="text-mono text-[10px] text-[var(--text-primary)] font-bold tracking-wider">
-            CAMPUS TELEMETRY FEED
+            EXAMPLE ACTIVITY
           </span>
         </div>
 
@@ -74,19 +74,19 @@ export function CampusLiveTicker() {
               transition={{ duration: simplify ? 0.01 : 0.3, ease: "easeOut" }}
               className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] font-mono truncate"
             >
-              <span className="font-bold text-[var(--text-primary)]">{current.studentName}</span>
+              <span className="font-bold text-[var(--text-primary)]">{current.roleLabel}</span>
               <span>{current.action}</span>
               <span className="font-bold" style={{ color: agentColor }}>
                 {current.target}
               </span>
-              <span className="text-[10px] text-[var(--text-muted)] ml-1">({current.timeAgo})</span>
+              <span className="text-[10px] text-[var(--text-muted)] ml-1">({current.workflowTag})</span>
             </motion.div>
           </AnimatePresence>
         </div>
 
         <div className="hidden md:flex items-center gap-1.5 text-mono text-[10px] text-[var(--text-muted)] shrink-0">
-          <span>RAG NODES:</span>
-          <span className="text-[var(--agent-event)] font-bold">ALL GREEN</span>
+          <span>PREVIEW WORKFLOWS:</span>
+          <span className="text-[var(--agent-event)] font-bold">4 AGENTS</span>
         </div>
       </div>
     </div>

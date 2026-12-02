@@ -602,16 +602,17 @@ export function CampusArcCarousel() {
       className="relative py-20 sm:py-24 border-t border-[var(--border-default)] overflow-x-clip min-h-[580px] sm:min-h-[620px]"
       style={{ backgroundColor: "var(--bg-canvas)" }}
     >
-      {/* Subtle Active Agent Pigment Backdrop Wash */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[760px] h-[440px] rounded-full opacity-14 dark:opacity-20 mix-blend-multiply dark:mix-blend-screen transition-colors duration-300"
-        style={{
-          background: `radial-gradient(closest-side, ${activeColor} 0%, transparent 100%)`,
-        }}
-      />
+      {/* Subtle Active Agent Pigment Backdrop Wash (Contained) */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(760px,100%)] h-[440px] rounded-full opacity-14 dark:opacity-20 mix-blend-multiply dark:mix-blend-screen transition-colors duration-300"
+          style={{
+            background: `radial-gradient(closest-side, ${activeColor} 0%, transparent 100%)`,
+          }}
+        />
+      </div>
 
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="max-w-2xl mx-auto text-center mb-10 sm:mb-12">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border-default)] surface-glass text-mono text-[11px] mb-4 shadow-sm select-none">
@@ -650,7 +651,6 @@ export function CampusArcCarousel() {
                   role="group"
                   aria-roledescription="slide"
                   aria-label={`${idx + 1} of ${TOTAL_CARDS}: ${card.title}`}
-                  onClick={() => goToLogicalIndex(idx)}
                   className={`snap-center shrink-0 w-[270px] sm:w-[300px] min-h-[300px] rounded-2xl border p-5 flex flex-col justify-between surface ${
                     isFocused ? "border-[var(--border-active)] shadow-md" : "border-[var(--border-default)]"
                   }`}
@@ -696,7 +696,7 @@ export function CampusArcCarousel() {
             data-draggable="true"
             tabIndex={0}
             aria-label="Fanned card deck. Use left and right arrow keys to navigate."
-            className={`relative mx-auto w-full h-[420px] sm:h-[445px] touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-3xl ${
+            className={`relative mx-auto w-full h-[420px] sm:h-[445px] touch-pan-y overflow-x-clip outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-3xl ${
               isDraggingUI ? "cursor-grabbing" : "cursor-grab"
             }`}
           >
@@ -740,7 +740,7 @@ export function CampusArcCarousel() {
                 type="button"
                 onClick={() => stepBy(-1)}
                 aria-label="Previous card"
-                className="w-9 h-9 rounded-full surface border border-[var(--border-default)] hover:border-[var(--border-hover)] flex items-center justify-center text-sm text-[var(--text-primary)] transition-transform duration-150 active:scale-[0.97] cursor-pointer"
+                className="w-11 h-11 rounded-full surface border border-[var(--border-default)] hover:border-[var(--border-hover)] flex items-center justify-center text-sm text-[var(--text-primary)] transition-transform duration-150 active:scale-[0.97] cursor-pointer"
               >
                 ←
               </button>
@@ -748,7 +748,7 @@ export function CampusArcCarousel() {
                 type="button"
                 onClick={() => stepBy(1)}
                 aria-label="Next card"
-                className="w-9 h-9 rounded-full surface border border-[var(--border-default)] hover:border-[var(--border-hover)] flex items-center justify-center text-sm text-[var(--text-primary)] transition-transform duration-150 active:scale-[0.97] cursor-pointer"
+                className="w-11 h-11 rounded-full surface border border-[var(--border-default)] hover:border-[var(--border-hover)] flex items-center justify-center text-sm text-[var(--text-primary)] transition-transform duration-150 active:scale-[0.97] cursor-pointer"
               >
                 →
               </button>
@@ -766,14 +766,14 @@ export function CampusArcCarousel() {
                     onClick={() => goToLogicalIndex(idx)}
                     aria-label={`Show card ${idx + 1}: ${card.title}`}
                     aria-current={isActive ? "true" : undefined}
-                    className={`h-6 px-1.5 rounded-md font-mono text-[10px] transition-[border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer flex items-center justify-center ${
+                    className={`min-h-[36px] min-w-[28px] px-2 rounded-md font-mono text-[10px] transition-[border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer flex items-center justify-center ${
                       isActive
                         ? "surface border border-[var(--border-active)] font-bold text-[var(--text-primary)] shadow-xs"
                         : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     <span
-                      className="inline-block w-1.5 h-1.5 rounded-full mr-1"
+                      className="inline-block w-1.5 h-1.5 rounded-full sm:mr-1"
                       style={{
                         backgroundColor: isActive ? tickColor : "var(--border-active)",
                       }}
@@ -793,7 +793,7 @@ export function CampusArcCarousel() {
               disabled={reduced}
               aria-pressed={!isPlaying}
               aria-label={isPlaying ? "Pause carousel autoplay" : "Play carousel autoplay"}
-              className="px-3 py-1.5 rounded-full surface border border-[var(--border-default)] hover:border-[var(--border-hover)] text-[11px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-transform duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+              className="min-h-[44px] px-4 py-2 rounded-full surface border border-[var(--border-default)] hover:border-[var(--border-hover)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-transform duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
             >
               <span aria-hidden="true">{isPlaying ? "❚❚" : "▶"}</span>
               <span>{isPlaying ? "Pause" : "Play"}</span>

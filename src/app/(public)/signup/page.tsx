@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import axios from "axios";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 import { signup } from "@/lib/api";
 import { AgentGlyph, campusAgentColors, CampusAgentType } from "@/components/campus/AgentGlyphs";
+import { useToast } from "@/components/ui/Toast";
 
 const INTEREST_OPTIONS = [
   { id: "ai-ml", label: "AI & Machine Learning", emoji: "🤖" },
@@ -31,7 +32,7 @@ function SignupShowcase() {
   const agents: CampusAgentType[] = ["event", "support", "placement", "health"];
 
   return (
-    <div className="hidden lg:flex lg:flex-col lg:justify-between relative overflow-hidden rounded-2xl surface border border-[var(--border-default)] p-8 xl:p-10 shadow-xl">
+    <div className="hidden lg:flex lg:flex-col lg:justify-between lg:order-1 relative overflow-hidden rounded-2xl surface border border-[var(--border-default)] p-8 xl:p-10 shadow-xl">
       {/* Background glow effects (pre-feathered radial gradients, zero filter blur) */}
       <div
         className="pointer-events-none absolute -top-10 -right-10 w-80 h-80 rounded-full opacity-15 mix-blend-multiply dark:mix-blend-screen"
@@ -59,13 +60,13 @@ function SignupShowcase() {
           </p>
         </div>
 
-        {/* Live Metrics Grid */}
+        {/* Workspace Highlights Grid */}
         <div className="grid grid-cols-2 gap-3">
           {[
-            { value: "4", label: "AI Agents", color: "var(--agent-placement)" },
-            { value: "18+", label: "Live Events", color: "var(--agent-event)" },
-            { value: "<180ms", label: "Avg Latency", color: "var(--accent-to)" },
-            { value: "24/7", label: "Availability", color: "var(--agent-support)" },
+            { value: "4", label: "Agent Modules", color: "var(--agent-placement)" },
+            { value: "QR", label: "Digital Wallet", color: "var(--agent-event)" },
+            { value: "2", label: "Paper Themes", color: "var(--accent-to)" },
+            { value: "Audio", label: "4-4-4 Sanctuary", color: "var(--agent-support)" },
           ].map((stat) => (
             <div
               key={stat.label}
@@ -126,17 +127,30 @@ function SignupShowcase() {
 
       {/* Footer Security Note */}
       <div className="relative z-10 pt-6 border-t border-[var(--border-default)] flex items-center gap-4 text-[11px] text-[var(--text-muted)] font-mono">
-        <span>🔒 100% Free student access</span>
+        <span>Student Hub Onboarding</span>
         <span>•</span>
-        <span>⚡ 30-second setup</span>
+        <span>2-step profile setup</span>
       </div>
     </div>
   );
 }
 
+type SignupFieldErrors = {
+  fullName?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+};
+
 export default function SignupPage() {
   const router = useRouter();
+  const { toast } = useToast();
   const [step, setStep] = useState<1 | 2>(1);
+
+  const fullNameRef = useRef<HTMLInputElement | null>(null);
+  const emailRef = useRef<HTMLInputElement | null>(null);
+  const passwordRef = useRef<HTMLInputElement | null>(null);
+  const confirmPasswordRef = useRef<HTMLInputElement | null>(null);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -148,11 +162,21 @@ export default function SignupPage() {
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<SignupFieldErrors>({});
   const [success, setSuccess] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
     if (error) setError(null);
+    if (
+      name === "fullName" ||
+      name === "email" ||
+      name === "password" ||
+      name === "confirmPassword"
+    ) {
+      setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
+    }
   };
 
   const toggleInterest = (id: string) => {
@@ -162,23 +186,46 @@ export default function SignupPage() {
   };
 
   const validateStep1 = () => {
-    if (!formData.email || !formData.password || !formData.fullName) {
-      setError("All fields are required");
-      return false;
-    }
-    if (formData.password.length < 8) {
-      setError("Password must be at least 8 characters long");
-      return false;
-    }
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match");
-      return false;
-    }
+    const nextErrors: SignupFieldErrors = {};
+    const trimmedName = formData.fullName.trim();
+    const trimmedEmail = formData.email.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      setError("Please enter a valid email address");
+
+    if (!trimmedName) {
+      nextErrors.fullName = "Enter your full name.";
+    }
+    if (!trimmedEmail) {
+      nextErrors.email = "Enter your university email address.";
+    } else if (!emailRegex.test(trimmedEmail)) {
+      nextErrors.email = "Enter a valid email address (for example, name@university.edu).";
+    }
+    if (!formData.password) {
+      nextErrors.password = "Create a password (at least 8 characters).";
+    } else if (formData.password.length < 8) {
+      nextErrors.password = "Password must be at least 8 characters long.";
+    }
+    if (!formData.confirmPassword) {
+      nextErrors.confirmPassword = "Confirm your password.";
+    } else if (formData.password !== formData.confirmPassword) {
+      nextErrors.confirmPassword = "Passwords do not match.";
+    }
+
+    if (
+      nextErrors.fullName ||
+      nextErrors.email ||
+      nextErrors.password ||
+      nextErrors.confirmPassword
+    ) {
+      setFieldErrors(nextErrors);
+      setError("Please review the highlighted fields before continuing.");
+      if (nextErrors.fullName) fullNameRef.current?.focus();
+      else if (nextErrors.email) emailRef.current?.focus();
+      else if (nextErrors.password) passwordRef.current?.focus();
+      else confirmPasswordRef.current?.focus();
       return false;
     }
+
+    setFieldErrors({});
     return true;
   };
 
@@ -196,25 +243,43 @@ export default function SignupPage() {
 
     try {
       await signup({
-        email: formData.email,
+        email: formData.email.trim(),
         password: formData.password,
-        name: formData.fullName,
+        name: formData.fullName.trim(),
       });
 
       setSuccess(true);
+      toast({
+        title: "Account created",
+        description: "Welcome to CampusAI. Opening your dashboard...",
+        variant: "success",
+      });
 
       setTimeout(() => {
         router.push("/dashboard");
+        router.refresh();
       }, 1500);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      let friendlyMessage = "An unexpected error occurred while creating your account.";
       if (axios.isAxiosError(err)) {
-        setError(
-          err.response?.data?.detail ||
-            "Registration failed. Please try again."
-        );
-      } else {
-        setError("An unexpected error occurred");
+        const detail =
+          (err.response?.data as { detail?: string } | undefined)?.detail;
+        if (!err.response) {
+          friendlyMessage =
+            "Cannot reach the registration server right now. Check your connection and try again.";
+        } else if (err.response.status === 409) {
+          friendlyMessage =
+            detail || "An account with that email already exists. Try signing in instead.";
+        } else {
+          friendlyMessage = detail || "Registration failed. Please check your details and try again.";
+        }
       }
+      setError(friendlyMessage);
+      toast({
+        title: "Registration failed",
+        description: friendlyMessage,
+        variant: "error",
+      });
     } finally {
       setLoading(false);
     }
@@ -222,16 +287,13 @@ export default function SignupPage() {
 
   return (
     <div
-      className="flex min-h-[calc(100vh-64px)] items-center justify-center px-4 py-12 sm:px-6 lg:px-8"
+      className="flex min-h-[calc(100dvh-4rem)] items-center justify-center px-4 pt-20 sm:pt-24 pb-12 sm:px-6 lg:px-8"
       style={{ backgroundColor: "var(--bg-canvas)" }}
     >
       <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        {/* Left: Showcase Panel */}
-        <SignupShowcase />
-
-        {/* Right: Form Panel */}
-        <div className="flex items-center justify-center">
-          <div className="w-full max-w-md space-y-6 rounded-2xl surface border border-[var(--border-default)] p-7 sm:p-9 shadow-2xl">
+        {/* Right: Form Panel (First in DOM for h1->h2 hierarchy) */}
+        <div className="flex items-center justify-center lg:order-2 min-w-0">
+          <div className="w-full max-w-md space-y-6 rounded-2xl surface border border-[var(--border-default)] p-6 sm:p-9 shadow-2xl">
             {/* Step Progress Bar */}
             <div className="flex items-center gap-3 mb-1">
               <div className="flex items-center gap-2 flex-1">
@@ -258,7 +320,7 @@ export default function SignupPage() {
                 animate={{ opacity: 1, y: 0 }}
                 className="space-y-1.5"
               >
-                <h1 className="font-display font-bold text-2xl text-[var(--text-primary)]">
+                <h1 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-[var(--text-primary)]">
                   Create your student profile
                 </h1>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
@@ -274,7 +336,7 @@ export default function SignupPage() {
                 animate={{ opacity: 1, y: 0 }}
                 className="space-y-1.5"
               >
-                <h1 className="font-display font-bold text-2xl text-[var(--text-primary)]">
+                <h1 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-[var(--text-primary)]">
                   Select your interests
                 </h1>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
@@ -287,6 +349,7 @@ export default function SignupPage() {
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
+                role="alert"
                 className="rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-700 dark:text-red-400 font-mono"
               >
                 {error}
@@ -297,81 +360,147 @@ export default function SignupPage() {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
+                role="status"
                 className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center space-y-2 font-mono text-xs text-emerald-700 dark:text-emerald-400"
               >
-                <div className="text-base font-bold text-[var(--text-primary)]">Account Created! 🎉</div>
+                <div className="text-base font-bold text-[var(--text-primary)]">Account Created!</div>
                 <div>Configuring your agents and redirecting to Command Hub...</div>
               </motion.div>
             )}
 
             {/* Step 1 Form */}
             {step === 1 && (
-              <form onSubmit={handleStep1Continue} className="space-y-4">
+              <form onSubmit={handleStep1Continue} noValidate className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">
+                  <label
+                    htmlFor="signup-fullname"
+                    className="block text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]"
+                  >
                     Full Name
                   </label>
                   <input
+                    ref={fullNameRef}
+                    id="signup-fullname"
                     type="text"
                     name="fullName"
+                    autoComplete="name"
                     value={formData.fullName}
                     onChange={handleChange}
-                    placeholder="Alex Rivera"
-                    required
-                    className="w-full rounded-xl px-4 py-2.5 text-sm surface-elevated border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-to)] transition-colors"
+                    placeholder="Full name"
+                    aria-invalid={Boolean(fieldErrors.fullName)}
+                    aria-describedby={fieldErrors.fullName ? "signup-fullname-error" : undefined}
+                    className={`w-full min-h-[44px] rounded-xl px-4 py-2.5 text-base sm:text-sm surface-elevated border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none transition-colors ${
+                      fieldErrors.fullName
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-[var(--border-default)] focus:border-[var(--accent-to)]"
+                    }`}
                   />
+                  {fieldErrors.fullName && (
+                    <p id="signup-fullname-error" className="text-xs text-red-600 dark:text-red-400">
+                      {fieldErrors.fullName}
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">
+                  <label
+                    htmlFor="signup-email"
+                    className="block text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]"
+                  >
                     University Email
                   </label>
                   <input
+                    ref={emailRef}
+                    id="signup-email"
                     type="email"
                     name="email"
+                    autoComplete="email"
+                    inputMode="email"
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="alex@university.edu"
-                    required
-                    className="w-full rounded-xl px-4 py-2.5 text-sm surface-elevated border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-to)] transition-colors"
+                    placeholder="you@university.edu"
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={fieldErrors.email ? "signup-email-error" : undefined}
+                    className={`w-full min-h-[44px] rounded-xl px-4 py-2.5 text-base sm:text-sm surface-elevated border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none transition-colors ${
+                      fieldErrors.email
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-[var(--border-default)] focus:border-[var(--accent-to)]"
+                    }`}
                   />
+                  {fieldErrors.email && (
+                    <p id="signup-email-error" className="text-xs text-red-600 dark:text-red-400">
+                      {fieldErrors.email}
+                    </p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">
+                    <label
+                      htmlFor="signup-password"
+                      className="block text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]"
+                    >
                       Password
                     </label>
                     <input
+                      ref={passwordRef}
+                      id="signup-password"
                       type="password"
                       name="password"
+                      autoComplete="new-password"
                       value={formData.password}
                       onChange={handleChange}
                       placeholder="Min 8 chars"
-                      required
-                      className="w-full rounded-xl px-4 py-2.5 text-sm surface-elevated border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-to)] transition-colors"
+                      aria-invalid={Boolean(fieldErrors.password)}
+                      aria-describedby={fieldErrors.password ? "signup-password-error" : undefined}
+                      className={`w-full min-h-[44px] rounded-xl px-4 py-2.5 text-base sm:text-sm surface-elevated border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none transition-colors ${
+                        fieldErrors.password
+                          ? "border-red-500 focus:border-red-500"
+                          : "border-[var(--border-default)] focus:border-[var(--accent-to)]"
+                      }`}
                     />
+                    {fieldErrors.password && (
+                      <p id="signup-password-error" className="text-xs text-red-600 dark:text-red-400">
+                        {fieldErrors.password}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">
+                    <label
+                      htmlFor="signup-confirm"
+                      className="block text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]"
+                    >
                       Confirm
                     </label>
                     <input
+                      ref={confirmPasswordRef}
+                      id="signup-confirm"
                       type="password"
                       name="confirmPassword"
+                      autoComplete="new-password"
                       value={formData.confirmPassword}
                       onChange={handleChange}
                       placeholder="Repeat"
-                      required
-                      className="w-full rounded-xl px-4 py-2.5 text-sm surface-elevated border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-to)] transition-colors"
+                      aria-invalid={Boolean(fieldErrors.confirmPassword)}
+                      aria-describedby={fieldErrors.confirmPassword ? "signup-confirm-error" : undefined}
+                      className={`w-full min-h-[44px] rounded-xl px-4 py-2.5 text-base sm:text-sm surface-elevated border text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none transition-colors ${
+                        fieldErrors.confirmPassword
+                          ? "border-red-500 focus:border-red-500"
+                          : "border-[var(--border-default)] focus:border-[var(--accent-to)]"
+                      }`}
                     />
+                    {fieldErrors.confirmPassword && (
+                      <p id="signup-confirm-error" className="text-xs text-red-600 dark:text-red-400">
+                        {fieldErrors.confirmPassword}
+                      </p>
+                    )}
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  className="btn-primary w-full py-3 text-sm font-semibold flex items-center justify-center gap-2 shadow-lg shadow-purple-500/20"
+                  className="btn-primary w-full min-h-[44px] py-3 text-sm font-semibold flex items-center justify-center gap-2 shadow-lg shadow-purple-500/20"
                 >
                   <span>Continue to Interests</span>
                   <span>→</span>
@@ -389,8 +518,9 @@ export default function SignupPage() {
                       <button
                         key={item.id}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() => toggleInterest(item.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+                        className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
                           selected
                             ? "bg-[var(--accent-from)] text-white border border-[var(--accent-to)] shadow-sm"
                             : "surface-elevated border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)]"
@@ -407,7 +537,7 @@ export default function SignupPage() {
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="btn-secondary px-4 py-2.5 text-xs font-medium"
+                    className="btn-secondary min-h-[44px] px-4 py-2.5 text-xs font-medium"
                   >
                     ← Back
                   </button>
@@ -416,7 +546,7 @@ export default function SignupPage() {
                     type="button"
                     onClick={handleFinalSubmit}
                     disabled={loading}
-                    className="btn-primary flex-1 py-2.5 text-xs font-semibold flex items-center justify-center gap-2 shadow-lg shadow-purple-500/20 disabled:opacity-50"
+                    className="btn-primary flex-1 min-h-[44px] py-2.5 text-xs font-semibold flex items-center justify-center gap-2 shadow-lg shadow-purple-500/20 disabled:opacity-50"
                   >
                     {loading ? (
                       <>
@@ -436,12 +566,18 @@ export default function SignupPage() {
 
             <div className="pt-2 text-center text-xs text-[var(--text-secondary)]">
               <span>Already registered? </span>
-              <Link href="/login" className="text-[var(--accent-to)] hover:underline font-semibold">
+              <Link
+                href="/login"
+                className="text-[var(--accent-to)] hover:underline font-semibold inline-flex items-center min-h-[44px] px-1"
+              >
                 Sign in
               </Link>
             </div>
           </div>
         </div>
+
+        {/* Left: Showcase Panel */}
+        <SignupShowcase />
       </div>
     </div>
   );

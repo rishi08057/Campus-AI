@@ -19,9 +19,9 @@ export function StatCard({ title, value, icon, trend, description }: StatCardPro
           <p className="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
             {title}
           </p>
-          <h3 className="font-display text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+          <h2 className="font-display text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
             {value}
-          </h3>
+          </h2>
         </div>
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--border-default)] surface-elevated text-violet-600 group-hover:border-violet-500/50 transition-colors shadow-xs">
           {icon}

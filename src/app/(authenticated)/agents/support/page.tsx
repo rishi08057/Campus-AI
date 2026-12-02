@@ -33,7 +33,7 @@ export default function SupportAgentPage() {
   ];
 
   return (
-    <div className="min-h-screen py-8 sm:py-10" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+    <div className="min-h-dvh py-8 sm:py-10" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
       <Container>
         <div className="space-y-7">
           <div className="border-b border-[var(--border-default)] pb-6 space-y-2">
@@ -42,10 +42,10 @@ export default function SupportAgentPage() {
               <span>SUPPORT AGENT · 24/7 CAMPUS HANDBOOK & HELPDESK</span>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl surface-elevated border border-[var(--agent-support)]/40 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl surface-elevated border border-[var(--agent-support)]/40 flex items-center justify-center shrink-0">
                 <AgentGlyph type="support" size={22} color="var(--agent-support)" />
               </div>
-              <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[var(--text-primary)]">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold tracking-tight text-[var(--text-primary)] break-words">
                 Academic & Support Agent
               </h1>
             </div>
@@ -58,10 +58,10 @@ export default function SupportAgentPage() {
             {supportCategories.map((cat) => (
               <div
                 key={cat.title}
-                className="relative overflow-hidden rounded-xl surface border border-[var(--border-default)] p-5 space-y-3 hover:border-[var(--agent-support)]/50 transition-all shadow-xs group"
+                className="relative overflow-hidden rounded-xl surface border border-[var(--border-default)] p-5 space-y-3 hover:border-[var(--agent-support)]/50 transition-all shadow-xs group min-w-0"
               >
                 {/* Subtle paper index card tab */}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl surface-elevated border border-[var(--border-default)] text-[var(--agent-support)] group-hover:border-[var(--agent-support)] group-hover:bg-[var(--agent-support)]/10 transition-colors shadow-xs">
                     <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={cat.icon} />
@@ -73,15 +73,15 @@ export default function SupportAgentPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <h3 className="text-base font-bold font-display text-[var(--text-primary)] group-hover:text-[var(--agent-support)] transition-colors">
+                  <h2 className="text-base font-bold font-display text-[var(--text-primary)] group-hover:text-[var(--agent-support)] transition-colors">
                     {cat.title}
-                  </h3>
+                  </h2>
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{cat.desc}</p>
                 </div>
 
                 <Link
                   href="/agents/event/chat"
-                  className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--agent-support)] hover:underline pt-1 font-semibold"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 font-mono text-xs text-[var(--agent-support)] hover:underline pt-1 font-semibold"
                 >
                   <span>Query in Chat Terminal</span>
                   <span>→</span>
@@ -90,15 +90,15 @@ export default function SupportAgentPage() {
             ))}
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl surface border border-[var(--border-default)] p-7 text-center space-y-3.5 shadow-xl">
-            <h3 className="text-lg font-bold font-display text-[var(--text-primary)]">Have a Specific Academic Inquiry?</h3>
+          <div className="relative overflow-hidden rounded-2xl surface border border-[var(--border-default)] p-6 sm:p-7 text-center space-y-3.5 shadow-xl">
+            <h2 className="text-lg font-bold font-display text-[var(--text-primary)]">Have a Specific Academic Inquiry?</h2>
             <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
               Open the multi-turn chat assistant to query professors, exam timetables, or study cubicles in real-time.
             </p>
             <div className="pt-1">
               <Link
                 href="/agents/event/chat"
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--agent-support)] px-6 py-2.5 text-xs font-bold text-black shadow-md shadow-amber-500/20 hover:brightness-105 active:scale-95 transition"
+                className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-[var(--agent-support)] px-6 py-2.5 text-xs font-bold text-white dark:text-black shadow-md shadow-amber-500/20 hover:brightness-105 active:scale-95 transition"
               >
                 Open Support Chat Assistant →
               </Link>

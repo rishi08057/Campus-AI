@@ -6,28 +6,28 @@ export function CampusComparison() {
   const rows = [
     {
       feature: "Event Discovery",
-      traditional: "Cluttered bulletin boards, expired WhatsApp links, missed flyers",
-      campusAI: "Semantic Gemini vector RAG matching your department & exact intent",
+      traditional: "Cluttered bulletin boards, expired links, missed flyers",
+      campusAI: "Search, category filtering & interest-matched event recommendations",
     },
     {
       feature: "Ticket Passport & Verification",
-      traditional: "Manual paper printouts, slow Google Form rosters, lost confirmations",
-      campusAI: "Instant SVG QR ticket with SHA-256 validity & sub-80ms door check-in",
+      traditional: "Manual paper printouts, slow spreadsheets, lost confirmations",
+      campusAI: "SVG QR ticket wallet paired with webcam door check-in scanner",
     },
     {
       feature: "Academic & Policy Guidance",
-      traditional: "Hunting through 80-page PDFs, conflicting advice, long office queues",
-      campusAI: "Zero-hallucination handbook QA (§4.2) with exact verified citations",
+      traditional: "Hunting through long PDFs, conflicting advice, office queues",
+      campusAI: "Conversational campus support workspace saved by session",
     },
     {
-      feature: "Placement & ATS Resume Audit",
-      traditional: "Manual resume formatting, opaque cutoffs, missed corporate drives",
-      campusAI: "Real-time ATS keyword score gauge & algorithmic mock interview coach",
+      feature: "Placement & Interview Prep",
+      traditional: "Fragmented resume notes, unorganized prep links",
+      campusAI: "Dedicated career hub linking mock drills & chat terminal prompts",
     },
     {
       feature: "Student Wellness Support",
-      traditional: "Stigmatized counseling lines, zero after-hours guidance",
-      campusAI: "100% private 4-4-4 respiratory pacer & 40Hz binaural audio synthesizer",
+      traditional: "Waiting until burnout peaks with zero calming tools at hand",
+      campusAI: "Client-side 4-4-4 breathing pacer & browser Web Audio tones",
     },
   ];
 
@@ -54,15 +54,20 @@ export function CampusComparison() {
 
         {/* Scorecard Table */}
         <div className="max-w-5xl mx-auto surface rounded-3xl border border-[var(--border-default)] shadow-2xl overflow-hidden paper-crease">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div
+            className="overflow-x-auto"
+            role="region"
+            aria-label="Traditional campus friction vs Living Paper comparison table"
+            tabIndex={0}
+          >
+            <table className="w-full min-w-[580px] text-left border-collapse">
               <thead>
                 <tr className="bg-[var(--bg-elevated)] border-b border-[var(--border-default)] text-mono text-xs text-[var(--text-muted)]">
-                  <th className="py-4 px-6 font-bold">CAPABILITY</th>
-                  <th className="py-4 px-6 font-bold text-rose-700 dark:text-rose-400">
+                  <th className="py-4 px-4 sm:px-6 font-bold">CAPABILITY</th>
+                  <th className="py-4 px-4 sm:px-6 font-bold text-rose-700 dark:text-rose-400">
                     TRADITIONAL CAMPUS FRICTION
                   </th>
-                  <th className="py-4 px-6 font-bold text-emerald-700 dark:text-emerald-400">
+                  <th className="py-4 px-4 sm:px-6 font-bold text-emerald-700 dark:text-emerald-400">
                     CAMPUSAI LIVING PAPER
                   </th>
                 </tr>
@@ -70,15 +75,15 @@ export function CampusComparison() {
               <tbody className="divide-y divide-[var(--border-default)] text-xs sm:text-sm">
                 {rows.map((row) => (
                   <tr key={row.feature} className="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors">
-                    <td className="py-5 px-6 font-display font-bold text-[var(--text-primary)] whitespace-nowrap">
+                    <td className="py-4 sm:py-5 px-4 sm:px-6 font-display font-bold text-[var(--text-primary)] whitespace-nowrap">
                       {row.feature}
                     </td>
-                    <td className="py-5 px-6 text-[var(--text-secondary)] leading-relaxed">
+                    <td className="py-4 sm:py-5 px-4 sm:px-6 text-[var(--text-secondary)] leading-relaxed">
                       <span className="text-rose-700 dark:text-rose-400 font-bold mr-2 select-none" aria-hidden="true">✕</span>
                       <span className="sr-only">Unsupported: </span>
                       {row.traditional}
                     </td>
-                    <td className="py-5 px-6 font-medium text-[var(--text-primary)] leading-relaxed bg-[var(--agent-event-soft)]/20">
+                    <td className="py-4 sm:py-5 px-4 sm:px-6 font-medium text-[var(--text-primary)] leading-relaxed bg-[var(--agent-event-soft)]/20">
                       <span className="text-emerald-700 dark:text-emerald-400 font-bold mr-2 select-none" aria-hidden="true">✓</span>
                       <span className="sr-only">Supported: </span>
                       {row.campusAI}

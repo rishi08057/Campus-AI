@@ -123,26 +123,57 @@
 }
 
 /* ═══════════════════════════════════════════════════════════
-   Base Document & Background Texture Styles
+   Base Document, Typography & Accessibility Styles (@layer base)
    ═══════════════════════════════════════════════════════════ */
 
-html,
-body {
-  background-color: var(--bg-canvas) !important;
-  color: var(--text-primary);
-  font-family: var(--font-body);
-  font-weight: 400;
-  line-height: 1.6;
-  overflow-x: clip;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  transition: background-color 200ms ease, color 200ms ease;
-}
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
 
-/* Stipple dot grid background layer */
-body {
-  background-image: radial-gradient(var(--grid-dot-color) 1px, transparent 1px);
-  background-size: var(--grid-dot-size) var(--grid-dot-size);
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  /* Stipple dot grid background layer */
+  body {
+    background-image: radial-gradient(var(--grid-dot-color) 1px, transparent 1px);
+    background-size: var(--grid-dot-size) var(--grid-dot-size);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    color: var(--text-primary);
+  }
+
+  h1 { font-size: clamp(1.75rem, 4.5vw, 3.25rem); }
+  h2 { font-size: clamp(1.375rem, 3.5vw, 2.5rem); }
+  h3 { font-size: clamp(1.125rem, 2.2vw, 1.5rem); }
+
+  p {
+    max-width: 65ch;
+    color: var(--text-secondary);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 /* Static Pre-baked Stipple Grain Tile (Zero SVG filter / feTurbulence rasterization) */
@@ -178,24 +209,16 @@ body::before {
    Typography Utilities
    ═══════════════════════════════════════════════════════════ */
 
-h1, h2, h3, h4, h5, h6,
 .font-display {
-  font-family: var(--font-display) !important;
-  font-weight: 700;
+  font-family: var(--font-display);
   letter-spacing: -0.03em;
-  line-height: 1.08;
-  color: var(--text-primary);
 }
-
-h1 { font-size: clamp(3rem, 6vw, 5.25rem); }
-h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
-h3 { font-size: clamp(1.25rem, 2.5vw, 1.75rem); }
 
 .font-handwriting {
-  font-family: var(--font-handwriting) !important;
+  font-family: var(--font-handwriting);
 }
 
-p, .prose {
+.prose {
   max-width: 60ch;
   color: var(--text-secondary);
 }

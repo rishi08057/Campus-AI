@@ -1,10 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Inter, JetBrains_Mono, Caveat } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { SmoothScroll } from "@/components/campus/fx/SmoothScroll";
 import { CustomCursor } from "@/components/campus/fx/CustomCursor";
 import { Loader } from "@/components/campus/Loader";
+import { ToastProvider, OfflineBanner } from "@/components/ui/Toast";
+import { siteConfig } from "@/lib/siteConfig";
 
 /* ─── Font Loading via next/font/google ─── */
 
@@ -36,12 +38,27 @@ const caveat = Caveat({
   display: "swap",
 });
 
-/* ─── Metadata ─── */
+/* ─── Metadata & Viewport ─── */
+
+const DEFAULT_DESCRIPTION =
+  "CampusAI unites campus events, offline QR passes, academic Q&A, career prep, and private student wellness in one Living Paper workspace.";
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF8F5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0F13" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
-  title: "CampusAI · The Living Paper Student Companion",
-  description:
-    "An autonomous student hub with 4 AI specialists: semantic event discovery, instant offline QR passes, 24/7 academic QA, placement radar, and student wellness sanctuary.",
+  metadataBase: new URL(siteConfig.siteUrl),
+  title: {
+    default: `${siteConfig.siteName} - ${siteConfig.siteTagline}`,
+    template: `%s | ${siteConfig.siteName}`,
+  },
+  description: DEFAULT_DESCRIPTION,
   keywords: [
     "CampusAI",
     "campus events",
@@ -54,6 +71,18 @@ export const metadata: Metadata = {
     "student hub",
     "RAG event assistant",
   ],
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.siteName,
+    title: `${siteConfig.siteName} - ${siteConfig.siteTagline}`,
+    description: DEFAULT_DESCRIPTION,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.siteName} - ${siteConfig.siteTagline}`,
+    description: DEFAULT_DESCRIPTION,
+  },
 };
 
 /* ─── Root Layout ─── */
@@ -84,13 +113,16 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="antialiased min-h-screen relative selection:bg-[var(--accent)] selection:text-white">
+      <body className="antialiased min-h-dvh relative selection:bg-[var(--accent)] selection:text-white">
         <ThemeProvider>
-          <SmoothScroll>
-            <CustomCursor />
-            <Loader />
-            {children}
-          </SmoothScroll>
+          <ToastProvider>
+            <SmoothScroll>
+              <CustomCursor />
+              <Loader />
+              <OfflineBanner />
+              {children}
+            </SmoothScroll>
+          </ToastProvider>
         </ThemeProvider>
       </body>
     </html>

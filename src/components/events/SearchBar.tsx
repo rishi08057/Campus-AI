@@ -27,11 +27,13 @@ export function SearchBar({
       </span>
 
       <input
+        type="search"
+        aria-label={placeholder}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         disabled={isLoading}
-        className="flex-1 bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-60 font-sans"
+        className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-60 font-sans"
       />
 
       {value && (
@@ -42,7 +44,7 @@ export function SearchBar({
             onClear?.();
           }}
           disabled={isLoading}
-          className="flex-shrink-0 rounded-lg p-1 text-[var(--text-muted)] transition hover:bg-black/[0.05] hover:text-[var(--text-primary)] disabled:opacity-50 cursor-pointer"
+          className="flex-shrink-0 min-h-[44px] min-w-[44px] -my-2 -mr-2 inline-flex items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-black/[0.05] dark:hover:bg-white/[0.08] hover:text-[var(--text-primary)] disabled:opacity-50 cursor-pointer"
           aria-label="Clear search"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">

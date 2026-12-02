@@ -14,11 +14,17 @@ export default function ProfilePage() {
   const [savedEvents, setSavedEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+
+  const handleRetry = () => {
+    setError(null);
+    setLoading(true);
+    setReloadTick((prev) => prev + 1);
+  };
 
   useEffect(() => {
     async function fetchData() {
       try {
-        setLoading(true);
         const [profileData, registeredData, savedData] = await Promise.all([
           getUserProfile(),
           getRegisteredEvents(),
@@ -28,7 +34,7 @@ export default function ProfilePage() {
         setProfile(profileData);
         setRegisteredEvents(registeredData);
         setSavedEvents(savedData);
-      } catch (err) {
+      } catch {
         setError("Failed to load student node profile information.");
       } finally {
         setLoading(false);
@@ -36,11 +42,11 @@ export default function ProfilePage() {
     }
 
     fetchData();
-  }, []);
+  }, [reloadTick]);
 
   if (loading) {
     return (
-      <div className="min-h-screen py-12" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+      <div className="min-h-dvh py-12" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
         <Container>
           <div className="animate-pulse space-y-7">
             <div className="h-56 rounded-2xl surface border border-[var(--border-default)]" />
@@ -60,10 +66,17 @@ export default function ProfilePage() {
 
   if (error || !profile) {
     return (
-      <div className="min-h-screen py-12" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+      <div className="min-h-dvh py-12" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
         <Container>
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-6 text-center">
-            <p className="font-mono text-xs text-red-500 font-semibold">{error || "Student Node Not Found"}</p>
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-6 text-center space-y-4">
+            <p className="font-mono text-xs text-rose-700 dark:text-rose-400 font-semibold">{error || "Student Node Not Found"}</p>
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="btn-secondary min-h-[44px] px-5 py-2 text-xs font-semibold cursor-pointer"
+            >
+              Retry Profile Load
+            </button>
           </div>
         </Container>
       </div>
@@ -71,7 +84,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen py-8 sm:py-12" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+    <div className="min-h-dvh py-8 sm:py-12" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
       <Container>
         <div className="space-y-10">
           {/* Student Profile Card (Paper Identity Sheet) */}
@@ -85,7 +98,7 @@ export default function ProfilePage() {
                 +
               </div>
 
-              <div className="border-b border-[var(--border-default)] surface-elevated px-6 py-4 sm:px-8 flex items-center justify-between">
+              <div className="border-b border-[var(--border-default)] surface-elevated px-5 py-4 sm:px-8 flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-xs uppercase tracking-widest text-[var(--agent-event)] font-semibold">
                   AUTHENTICATED STUDENT NODE PROFILE
                 </span>
@@ -94,36 +107,36 @@ export default function ProfilePage() {
                 </span>
               </div>
 
-              <div className="px-6 py-6 sm:px-8">
+              <div className="px-5 py-6 sm:px-8">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 mb-6">
                   <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-[var(--agent-event)] bg-[var(--agent-event)]/15 text-2xl font-bold font-display text-[var(--agent-event)] shadow-md">
                     {profile.name.charAt(0)}
                   </div>
-                  <div className="space-y-1">
-                    <h1 className="text-2xl sm:text-3xl font-bold font-display text-[var(--text-primary)]">
+                  <div className="space-y-1 min-w-0">
+                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-display text-[var(--text-primary)] break-words">
                       {profile.name}
                     </h1>
-                    <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+                    <p className="text-xs sm:text-sm text-[var(--text-secondary)] break-words">
                       {profile.department} · <span className="font-mono font-semibold text-[var(--agent-event)]">Academic Year {profile.year}</span>
                     </p>
                   </div>
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2 pt-2 border-t border-[var(--border-default)]">
-                  <div className="space-y-2">
-                    <h3 className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="space-y-2 min-w-0">
+                    <h2 className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                       STUDENT CREDENTIALS
-                    </h3>
+                    </h2>
                     <div className="space-y-1 font-mono text-xs text-[var(--text-secondary)]">
-                      <p>STATUS: <span className="text-emerald-500 font-semibold">VERIFIED ENROLLED</span></p>
+                      <p>STATUS: <span className="text-emerald-700 dark:text-emerald-400 font-semibold">VERIFIED ENROLLED</span></p>
                       <p>TELEMETRY: <span className="text-[var(--text-primary)] font-semibold">HEALTHY · CONNECTED</span></p>
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <h3 className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="space-y-2 min-w-0">
+                    <h2 className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                       INTEREST VECTORS
-                    </h3>
+                    </h2>
                     <div className="flex flex-wrap gap-1.5">
                       {profile.interests.map((interest) => (
                         <span
@@ -142,7 +155,7 @@ export default function ProfilePage() {
 
           {/* Registered Passes Section */}
           <section className="space-y-5">
-            <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] pb-4">
               <h2 className="text-xl font-bold font-display text-[var(--text-primary)]">Registered Passports</h2>
               <span className="rounded-full border border-[var(--agent-event)]/30 bg-[var(--agent-event)]/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--agent-event)]">
                 {registeredEvents.length} Active {registeredEvents.length === 1 ? "Pass" : "Passes"}
@@ -166,13 +179,14 @@ export default function ProfilePage() {
                 actionLabel="Explore Event Radar"
                 actionHref="/agents/event/events"
                 agent="event"
+                asHeading="h3"
               />
             )}
           </section>
 
           {/* Bookmarked Events Section */}
           <section className="space-y-5">
-            <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] pb-4">
               <h2 className="text-xl font-bold font-display text-[var(--text-primary)]">Bookmarked Events</h2>
               <span className="rounded-full border border-[var(--border-default)] surface-elevated px-2.5 py-0.5 font-mono text-xs text-[var(--text-secondary)]">
                 {savedEvents.length} Saved
@@ -196,6 +210,7 @@ export default function ProfilePage() {
                 actionLabel="Browse Events"
                 actionHref="/agents/event/events"
                 agent="event"
+                asHeading="h3"
               />
             )}
           </section>

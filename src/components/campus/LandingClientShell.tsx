@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import { useScrollThreshold } from "@/lib/perf";
 import { CampusAgentType } from "./AgentGlyphs";
-import { CursorGlow } from "./CursorGlow";
 
 const PerfDebugOverlay = dynamic(
   () => import("./PerfDebugOverlay").then((m) => m.PerfDebugOverlay),
@@ -31,8 +30,6 @@ export function LandingClientShell() {
 
   return (
     <>
-      <CursorGlow />
-
       {showDockedCompanion && (
         <RobotCompanion
           size="docked"

@@ -15,13 +15,19 @@ export default function TicketPage() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+
+  const handleRetry = () => {
+    setError(null);
+    setLoading(true);
+    setReloadTick((prev) => prev + 1);
+  };
 
   useEffect(() => {
     async function fetchData() {
       if (!eventId) return;
 
       try {
-        setLoading(true);
         const [registeredEvents, userProfile] = await Promise.all([
           getRegisteredEvents(),
           getUserProfile(),
@@ -35,7 +41,7 @@ export default function TicketPage() {
           setEvent(foundEvent);
           setUser(userProfile);
         }
-      } catch (err) {
+      } catch {
         setError("Failed to load cryptographic ticket details.");
       } finally {
         setLoading(false);
@@ -43,11 +49,11 @@ export default function TicketPage() {
     }
 
     fetchData();
-  }, [eventId]);
+  }, [eventId, reloadTick]);
 
   if (loading) {
     return (
-      <div className="min-h-screen py-24" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+      <div className="min-h-dvh py-24" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
         <Container>
           <div className="flex flex-col items-center justify-center space-y-3">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-[var(--agent-event)]" />
@@ -60,19 +66,29 @@ export default function TicketPage() {
 
   if (error || !event || !user) {
     return (
-      <div className="min-h-screen py-24" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+      <div className="min-h-dvh py-24" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
         <Container>
           <div className="mx-auto max-w-md rounded-2xl border border-red-500/30 bg-red-500/10 p-7 text-center space-y-4">
-            <span className="font-mono text-xs uppercase tracking-wider text-red-400 font-semibold">
+            <span className="font-mono text-xs uppercase tracking-wider text-rose-700 dark:text-rose-400 font-semibold">
               PASSPORT NOT LOCATED
             </span>
             <p className="text-xs text-[var(--text-secondary)]">{error || "Something went wrong."}</p>
-            <button
-              onClick={() => router.push("/agents/event/events")}
-              className="btn-primary px-5 py-2 text-xs font-semibold"
-            >
-              Browse Events Radar
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="btn-secondary min-h-[44px] px-4 py-2 text-xs font-semibold cursor-pointer"
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push("/agents/event/events")}
+                className="btn-primary min-h-[44px] px-5 py-2 text-xs font-semibold cursor-pointer"
+              >
+                Browse Events Radar
+              </button>
+            </div>
           </div>
         </Container>
       </div>
@@ -82,16 +98,17 @@ export default function TicketPage() {
   const qrData = `campus-ai:ticket:${user.id}:${event.id}`;
 
   return (
-    <div className="min-h-screen py-10 sm:py-14" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+    <div className="min-h-dvh py-10 sm:py-14" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
       <Container>
         <div className="mb-8 text-center space-y-2">
           <button
+            type="button"
             onClick={() => router.back()}
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition cursor-pointer"
+            className="min-h-[44px] px-3 inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition cursor-pointer"
           >
             ← Return to Passports
           </button>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold tracking-tight text-[var(--text-primary)]">
             Official Event Passport
           </h1>
           <p className="text-xs text-[var(--text-muted)] font-mono">

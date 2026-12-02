@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { RegistrationModal } from "./RegistrationModal";
 import { saveEvent } from "@/lib/api";
 import { SPRING_BOUNCE } from "@/lib/motion";
+import { useToast } from "@/components/ui/Toast";
 
 export type EventCardProps = {
   id: number;
@@ -47,6 +48,7 @@ export function EventCard({
   const [isSaved, setIsSaved] = useState(isInitialSaved);
   const [isSaving, setIsSaving] = useState(false);
   const [isRegistered, setIsRegistered] = useState(isInitialRegistered);
+  const { toast } = useToast();
 
   const handleSave = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -57,9 +59,28 @@ export function EventCard({
       const response = await saveEvent({ userId: 0, eventId: id });
       if (response.success) {
         setIsSaved(response.saved);
+        toast({
+          title: response.saved ? "Saved to bookmarks" : "Removed from bookmarks",
+          description: title,
+          variant: "success",
+          agent: "event",
+        });
+      } else {
+        toast({
+          title: "Bookmark update failed",
+          description: response.message || "Could not save your preference.",
+          variant: "error",
+          agent: "event",
+        });
       }
     } catch (err) {
       console.error("Failed to save event:", err);
+      toast({
+        title: "Bookmark update failed",
+        description: "Unable to reach the server. Please try again.",
+        variant: "error",
+        agent: "event",
+      });
     } finally {
       setIsSaving(false);
     }
@@ -88,13 +109,14 @@ export function EventCard({
               disabled={isSaving}
               animate={{ y: isSaved ? [0, 4, 0] : 0 }}
               transition={SPRING_BOUNCE}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border transition-colors cursor-pointer ${
                 isSaved
                   ? "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-400 shadow-sm"
                   : "border-[var(--border-default)] surface-elevated text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
               }`}
               title={isSaved ? "Unsave event" : "Save bookmark"}
               aria-label={isSaved ? "Remove bookmark" : "Save bookmark"}
+              aria-pressed={isSaved}
             >
               <svg
                 className={`h-4 w-4 ${isSaving ? "animate-pulse" : ""}`}
@@ -122,14 +144,14 @@ export function EventCard({
         </div>
 
         <div className="mt-6 space-y-4 pt-4 border-t border-[var(--border-default)]">
-          <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
-            <div>
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 text-[11px] font-mono">
+            <div className="min-w-0">
               <span className="text-[var(--text-muted)] block">VENUE</span>
               <span className="font-semibold text-[var(--text-primary)] truncate block mt-0.5">
                 {venue}
               </span>
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="text-[var(--text-muted)] block">DATE & TIME</span>
               <span className="font-semibold text-[var(--text-primary)] truncate block mt-0.5">
                 {formatDateTime(datetime)}
@@ -137,9 +159,9 @@ export function EventCard({
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             {isRegistered ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-mono text-xs font-bold border border-emerald-500/30">
+              <span className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-mono text-xs font-bold border border-emerald-500/30">
                 <span>✓</span>
                 <span>RSVP Confirmed</span>
               </span>
@@ -147,18 +169,20 @@ export function EventCard({
               <button
                 type="button"
                 onClick={() => setIsModalOpen(true)}
-                className="btn-primary px-4 py-2 text-xs font-semibold shadow-sm"
+                className="btn-primary min-h-[44px] inline-flex items-center justify-center px-4 py-2 text-xs font-semibold shadow-sm"
               >
                 RSVP Entry Pass →
               </button>
             )}
 
-            <Link
-              href={`/agents/event/tickets/${id}`}
-              className="text-xs font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              Details
-            </Link>
+            {isRegistered && (
+              <Link
+                href={`/agents/event/tickets/${id}`}
+                className="min-h-[44px] px-2 inline-flex items-center text-xs font-mono text-[var(--agent-event)] hover:underline font-semibold transition-colors"
+              >
+                View Ticket →
+              </Link>
+            )}
           </div>
         </div>
       </article>

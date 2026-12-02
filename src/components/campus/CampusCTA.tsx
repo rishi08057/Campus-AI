@@ -16,10 +16,10 @@ export function CampusCTA() {
   };
 
   return (
-    <section className="relative py-28 border-t border-[var(--border-default)] overflow-hidden" style={{ backgroundColor: "var(--bg-canvas)" }}>
+    <section className="relative py-28 border-t border-[var(--border-default)] overflow-x-clip" style={{ backgroundColor: "var(--bg-canvas)" }}>
       {/* Background Ink-Bleed Ambient (Pre-feathered radial gradient, zero CSS filter blur) */}
       <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[680px] h-[380px] rounded-full opacity-18 mix-blend-multiply dark:mix-blend-screen"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(680px,100%)] h-[380px] rounded-full opacity-18 mix-blend-multiply dark:mix-blend-screen"
         style={{
           background: "radial-gradient(closest-side, var(--accent-from) 0%, var(--accent-to) 45%, transparent 100%)",
         }}
@@ -99,7 +99,7 @@ export function CampusCTA() {
                     toggleTear();
                   }
                 }}
-                className="absolute px-3 py-1 rounded-full surface border border-[var(--border-default)] text-[10px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-all cursor-pointer shadow-sm select-none"
+                className="absolute min-h-[44px] px-4 py-2 rounded-full surface border border-[var(--border-default)] text-[10px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-all cursor-pointer shadow-sm select-none inline-flex items-center"
                 aria-pressed={isTorn}
                 aria-label="Tear paper souvenir ticket perforation"
               >
@@ -119,14 +119,17 @@ export function CampusCTA() {
         </div>
 
         {/* Organizer Link */}
-        <div className="mt-8 text-xs font-mono text-[var(--text-muted)]">
-          <span>Campus event organizer? </span>
+        <div className="mt-8 text-xs font-mono text-[var(--text-muted)] flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
+          <span>Campus event organizer?</span>
           <Link
             href="/agents/event/check-in"
-            className="text-[var(--accent-to)] hover:underline font-semibold"
+            className="text-[var(--accent-to)] hover:underline font-semibold inline-flex items-center min-h-[44px] px-1"
           >
             Access Door QR Scanner →
           </Link>
+          <span className="text-[10px] px-2 py-0.5 rounded-full border border-[var(--border-default)] surface text-[var(--text-muted)]">
+            Sign in required
+          </span>
         </div>
       </div>
     </section>

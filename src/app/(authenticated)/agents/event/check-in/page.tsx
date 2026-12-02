@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Container } from "@/components/ui/Container";
 import { QRScanner } from "@/components/events/QRScanner";
@@ -8,6 +8,7 @@ import { getRegisteredEvents } from "@/lib/api";
 import { Stamp } from "@/components/campus/fx/Stamp";
 import { SPRING_BOUNCE, SPRING_TACTILE } from "@/lib/motion";
 import { useReducedMotionSafe } from "@/components/campus/fx/useReducedMotionSafe";
+import { useToast } from "@/components/ui/Toast";
 
 type ScanStatus = "idle" | "verifying" | "success" | "invalid";
 
@@ -23,6 +24,19 @@ export default function CheckInPage() {
   const [checkInData, setCheckInData] = useState<CheckInData | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const { shouldSimplifyMotion } = useReducedMotionSafe();
+  const { toast } = useToast();
+
+  const handleCameraError = useCallback(
+    (msg: string) => {
+      toast({
+        title: "Camera access unavailable",
+        description: msg,
+        variant: "warning",
+        agent: "event",
+      });
+    },
+    [toast]
+  );
 
   const triggerHaptic = (pattern: number[]) => {
     if (typeof window !== "undefined" && "vibrate" in navigator) {
@@ -48,11 +62,12 @@ export default function CheckInPage() {
       try {
         const events = await getRegisteredEvents();
         const event = events.find((e) => e.id === Number(eventId));
+        const resolvedTitle = event?.title || `Event #${eventId}`;
 
         setCheckInData({
           userId,
           eventId,
-          eventTitle: event?.title || "Autonomous Campus Hackathon",
+          eventTitle: resolvedTitle,
           verifiedAt: new Date().toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
@@ -61,15 +76,35 @@ export default function CheckInPage() {
         });
         setStatus("success");
         triggerHaptic([40, 60, 40]);
-      } catch (err) {
-        setErrorMessage("Verification protocol failed. Please re-scan.");
+        toast({
+          title: "Attendee pass verified",
+          description: `${resolvedTitle} · Node #${userId}`,
+          variant: "success",
+          agent: "event",
+        });
+      } catch {
+        const msg = "Verification protocol failed. Please re-scan.";
+        setErrorMessage(msg);
         setStatus("invalid");
         triggerHaptic([100, 50, 100]);
+        toast({
+          title: "Verification failed",
+          description: msg,
+          variant: "error",
+          agent: "event",
+        });
       }
     } else {
-      setErrorMessage("Invalid QR code format. Not a verified CampusAI token.");
+      const msg = "Invalid QR code format. Not a verified CampusAI token.";
+      setErrorMessage(msg);
       setStatus("invalid");
       triggerHaptic([100, 50, 100]);
+      toast({
+        title: "Invalid QR ticket",
+        description: msg,
+        variant: "error",
+        agent: "event",
+      });
     }
   };
 
@@ -90,7 +125,7 @@ export default function CheckInPage() {
 
   return (
     <div
-      className="min-h-screen py-8 sm:py-12"
+      className="min-h-dvh py-8 sm:py-12"
       style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}
     >
       <Container>
@@ -99,9 +134,9 @@ export default function CheckInPage() {
           <div className="text-center space-y-2">
             <div className="inline-flex items-center gap-2 font-mono text-xs text-[var(--agent-event)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--agent-event)] animate-pulse" />
-              <span>DOOR VERIFICATION PROTOCOL // SUB-80MS SCAN</span>
+              <span>DOOR VERIFICATION PROTOCOL // CAMERA QR VERIFICATION</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[var(--text-primary)]">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold tracking-tight text-[var(--text-primary)]">
               Venue Gate Check-In
             </h1>
             <p className="text-xs text-[var(--text-secondary)]">
@@ -137,26 +172,31 @@ export default function CheckInPage() {
                     </div>
 
                     <div className="overflow-hidden rounded-xl">
-                      <QRScanner onScanSuccess={handleScanSuccess} />
+                      <QRScanner
+                        onScanSuccess={handleScanSuccess}
+                        onCameraError={handleCameraError}
+                      />
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-muted)] px-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[var(--text-muted)] px-1">
                     <span>ALIGN QR PASSPORT IN FRAME</span>
-                    <button
-                      type="button"
-                      onClick={() => simulateScan(true)}
-                      className="text-[var(--agent-event)] hover:underline cursor-pointer"
-                    >
-                      [Simulate Valid]
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => simulateScan(false)}
-                      className="text-rose-500 hover:underline cursor-pointer"
-                    >
-                      [Simulate Invalid]
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => simulateScan(true)}
+                        className="min-h-[44px] px-2 inline-flex items-center text-[var(--agent-event)] hover:underline cursor-pointer"
+                      >
+                        [Simulate Valid]
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => simulateScan(false)}
+                        className="min-h-[44px] px-2 inline-flex items-center text-rose-700 dark:text-rose-400 hover:underline cursor-pointer"
+                      >
+                        [Simulate Invalid]
+                      </button>
+                    </div>
                   </div>
                 </motion.div>
               )}
@@ -239,7 +279,7 @@ export default function CheckInPage() {
                   <button
                     type="button"
                     onClick={resetScanner}
-                    className="w-full rounded-xl bg-[var(--agent-event)] py-3 text-xs font-bold text-white shadow-md shadow-emerald-500/20 hover:brightness-105 active:scale-97 transition cursor-pointer"
+                    className="w-full min-h-[44px] rounded-xl bg-[var(--agent-event)] py-3 text-xs font-bold text-white shadow-md shadow-emerald-500/20 hover:brightness-105 active:scale-97 transition cursor-pointer"
                   >
                     Scan Next Ticket Pass →
                   </button>
@@ -281,7 +321,7 @@ export default function CheckInPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <span className="font-mono text-xs uppercase tracking-widest text-rose-500 font-bold">
+                    <span className="font-mono text-xs uppercase tracking-widest text-rose-700 dark:text-rose-400 font-bold">
                       TOKEN REJECTED // ACCESS DENIED
                     </span>
                     <h2 className="text-xl sm:text-2xl font-bold font-display text-[var(--text-primary)]">
@@ -293,7 +333,7 @@ export default function CheckInPage() {
                   <button
                     type="button"
                     onClick={resetScanner}
-                    className="w-full rounded-xl border border-[var(--border-default)] surface-elevated py-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-hover)] active:scale-95 transition cursor-pointer"
+                    className="w-full min-h-[44px] rounded-xl border border-[var(--border-default)] surface-elevated py-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-hover)] active:scale-95 transition cursor-pointer"
                   >
                     Reset & Scan Again
                   </button>

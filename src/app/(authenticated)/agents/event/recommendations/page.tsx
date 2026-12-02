@@ -25,11 +25,16 @@ export default function RecommendationsPage() {
     error: null,
   });
 
+  const [reloadTick, setReloadTick] = useState(0);
+
+  const handleRetry = () => {
+    setState((prev) => ({ ...prev, loading: true, error: null }));
+    setReloadTick((prev) => prev + 1);
+  };
+
   useEffect(() => {
     const fetchRecommendations = async () => {
       try {
-        setState((prev) => ({ ...prev, loading: true, error: null }));
-
         const token = typeof document !== "undefined" && document.cookie.includes("token=");
 
         const promises: [Promise<Recommendation[]>, Promise<Event[]>?, Promise<Event[]>?] = [
@@ -61,10 +66,10 @@ export default function RecommendationsPage() {
     };
 
     fetchRecommendations();
-  }, []);
+  }, [reloadTick]);
 
   return (
-    <div className="min-h-screen py-8 text-[var(--text-primary)] sm:py-12" style={{ backgroundColor: "var(--bg-canvas)" }}>
+    <div className="min-h-dvh py-8 text-[var(--text-primary)] sm:py-12" style={{ backgroundColor: "var(--bg-canvas)" }}>
       <Container>
         <div className="space-y-7">
           {/* Header */}
@@ -73,7 +78,7 @@ export default function RecommendationsPage() {
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--agent-event)] animate-pulse" />
               <span>NEURAL RECOMMENDATION STREAM // PERSONALIZED TO NODE</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[var(--text-primary)]">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold tracking-tight text-[var(--text-primary)]">
               Curated Recommendations For You
             </h1>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
@@ -83,9 +88,18 @@ export default function RecommendationsPage() {
 
           {/* Error State */}
           {state.error && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-5">
-              <p className="font-mono text-xs text-rose-500 font-semibold">RECOMMENDATION_ENGINE_OFFLINE</p>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">{state.error}</p>
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p className="font-mono text-xs text-rose-700 dark:text-rose-400 font-semibold">RECOMMENDATION_ENGINE_OFFLINE</p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">{state.error}</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="btn-secondary min-h-[44px] px-4 py-2 text-xs font-semibold shrink-0 cursor-pointer"
+              >
+                Retry Loading
+              </button>
             </div>
           )}
 
@@ -103,16 +117,19 @@ export default function RecommendationsPage() {
 
           {/* Recommendations Grid */}
           {!state.loading && state.recommendations.length > 0 && (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {state.recommendations.map((recommendation) => (
-                <RecommendationCard
-                  key={`${recommendation.event.id}-${recommendation.reason}`}
-                  recommendation={recommendation}
-                  isInitialRegistered={state.registeredEventIds.includes(recommendation.event.id)}
-                  isInitialSaved={state.savedEventIds.includes(recommendation.event.id)}
-                />
-              ))}
-            </div>
+            <section aria-label="Personalized Event Recommendations">
+              <h2 className="sr-only">Recommended Events</h2>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {state.recommendations.map((recommendation) => (
+                  <RecommendationCard
+                    key={`${recommendation.event.id}-${recommendation.reason}`}
+                    recommendation={recommendation}
+                    isInitialRegistered={state.registeredEventIds.includes(recommendation.event.id)}
+                    isInitialSaved={state.savedEventIds.includes(recommendation.event.id)}
+                  />
+                ))}
+              </div>
+            </section>
           )}
 
           {/* Empty State */}

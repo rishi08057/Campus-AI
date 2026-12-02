@@ -21,19 +21,19 @@ export function SparkyFallback({
 }: SparkyFallbackProps) {
   const agentColor = campusAgentColors[activeAgent]?.hex || "#047857";
   const isHero = size === "hero";
-  const dim = isHero ? 340 : 120;
+  const sizeClass = isHero
+    ? "w-full max-w-[260px] min-[390px]:max-w-[340px] aspect-square"
+    : "w-[96px] h-[96px] sm:w-[120px] sm:h-[120px]";
 
   return (
     <div
-      className={`relative flex flex-col items-center justify-center select-none ${className}`}
-      style={{ width: dim, height: dim }}
+      className={`relative flex flex-col items-center justify-center select-none ${sizeClass} ${className}`}
       aria-label="Sparky AI Companion Robot"
       role="img"
     >
       <svg
         viewBox="0 0 200 200"
-        width={dim}
-        height={dim}
+        className="w-full h-full"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >

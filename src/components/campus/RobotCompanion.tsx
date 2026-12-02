@@ -64,15 +64,17 @@ export function RobotCompanion({
 
   if (size === "docked") {
     return (
-      <div className={`fixed bottom-6 right-6 z-40 flex flex-col items-end ${className}`}>
+      <div
+        className={`fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end max-w-[calc(100%-2rem)] pb-[env(safe-area-inset-bottom)] ${className}`}
+      >
         <AnimatePresence>
           {showSpeechBubble && (
             <motion.div
               initial={{ opacity: 0, y: 12, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              transition={SPRING_BOUNCE}
-              className="mb-3 p-3.5 rounded-2xl surface-glass border border-[var(--border-default)] shadow-xl shadow-stone-900/10 max-w-[260px] text-left relative"
+              transition={reduced ? { duration: 0.01 } : SPRING_BOUNCE}
+              className="mb-3 p-3.5 rounded-2xl surface-glass border border-[var(--border-default)] shadow-xl shadow-stone-900/10 w-full max-w-[260px] text-left relative"
             >
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <span className="text-mono text-[10px] text-[var(--accent)] font-bold flex items-center gap-1">
@@ -80,8 +82,9 @@ export function RobotCompanion({
                   {konamiUnlocked ? "🎮 EASTER EGG UNLOCKED" : "SPARKY ONLINE"}
                 </span>
                 <button
+                  type="button"
                   onClick={() => setShowSpeechBubble(false)}
-                  className="text-[var(--text-faint)] hover:text-[var(--text-primary)] text-xs p-0.5 cursor-pointer"
+                  className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center text-[var(--text-faint)] hover:text-[var(--text-primary)] text-xs cursor-pointer rounded-lg"
                   aria-label="Dismiss speech bubble"
                 >
                   ✕
@@ -106,13 +109,15 @@ export function RobotCompanion({
                 </p>
               )}
 
-              <div className="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-[var(--border-default)]">
+              <div className="flex items-center gap-2 mt-2.5 pt-2 border-t border-[var(--border-default)]">
                 {(["event", "support", "placement", "health"] as CampusAgentType[]).map((key) => (
                   <button
                     key={key}
+                    type="button"
                     onClick={() => onAgentClick?.(key)}
-                    className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] hover:scale-110 transition-transform cursor-pointer"
+                    className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] hover:scale-110 transition-transform cursor-pointer"
                     style={{ backgroundColor: `${campusAgentColors[key].hex}22`, color: campusAgentColors[key].hex }}
+                    aria-label={`Switch to ${key} agent`}
                     title={`Switch to ${key} agent`}
                   >
                     ●
@@ -123,26 +128,23 @@ export function RobotCompanion({
           )}
         </AnimatePresence>
 
-        <div
+        <button
+          type="button"
           onClick={() => setShowSpeechBubble(!showSpeechBubble)}
-          className={`relative cursor-pointer transition-transform duration-300 hover:scale-105 active:scale-95 ${
+          className={`relative cursor-pointer transition-transform duration-300 hover:scale-105 active:scale-95 rounded-2xl ${
             konamiUnlocked ? "rotate-[-10deg]" : ""
           }`}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") setShowSpeechBubble(!showSpeechBubble);
-          }}
+          aria-expanded={showSpeechBubble}
           aria-label="Toggle Sparky assistant dialogue"
         >
           <SparkyFallback size="docked" activeAgent={activeAgent} />
-        </div>
+        </button>
       </div>
     );
   }
 
   return (
-    <div className={`relative flex flex-col items-center justify-center select-none ${className}`}>
+    <div className={`relative flex flex-col items-center justify-center w-full max-w-full select-none ${className}`}>
       {shouldUseFallback ? (
         <SparkyFallback size="hero" activeAgent={activeAgent} />
       ) : (
@@ -152,16 +154,16 @@ export function RobotCompanion({
           scrollVelocity={scrollVelocity}
           maxDpr={tier === "medium" ? 1 : 1.5}
           onError={() => setHasWebGLError(true)}
-          className="w-[340px] h-[370px] sm:w-[380px] sm:h-[400px]"
+          className="w-[260px] h-[274px] min-[390px]:w-[340px] min-[390px]:h-[360px] sm:w-[380px] sm:h-[400px] max-w-full"
         />
       )}
 
-      <div className="absolute -bottom-2 px-3 py-1 rounded-full surface-glass border border-[var(--border-default)] text-mono text-[10px] shadow-sm flex items-center gap-2">
+      <div className="absolute -bottom-2 px-3 py-1 rounded-full surface-glass border border-[var(--border-default)] text-mono text-[10px] shadow-sm flex items-center gap-2 max-w-[calc(100%-1rem)]">
         <span
-          className="w-2 h-2 rounded-full animate-pulse transition-colors duration-300"
+          className="w-2 h-2 rounded-full shrink-0 animate-pulse transition-colors duration-300"
           style={{ backgroundColor: currentColor }}
         />
-        <span className="capitalize">{activeAgent} Agent Prop Ready</span>
+        <span className="capitalize truncate">{activeAgent} Agent Prop Ready</span>
       </div>
     </div>
   );

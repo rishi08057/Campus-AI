@@ -8,6 +8,7 @@ import { ChatHistory } from "@/components/chat/ChatHistory";
 import { InputArea } from "@/components/chat/InputArea";
 import { TypingIndicator } from "@/components/chat/TypingIndicator";
 import { AgentGlyph, CampusAgentType } from "@/components/campus/AgentGlyphs";
+import { useToast } from "@/components/ui/Toast";
 import type {
   ChatErrorResponse,
   ChatMessage,
@@ -86,8 +87,15 @@ export function ChatBox({
   const [input, setInput] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmingClear, setConfirmingClear] = useState<boolean>(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
+  const { toast } = useToast();
+
+  const glyphType: CampusAgentType =
+    agentType === "support" || agentType === "placement" || agentType === "health"
+      ? agentType
+      : "event";
 
   // Initialize messages from localStorage
   const [currentSessionId, setCurrentSessionId] = useState(sessionId);
@@ -154,34 +162,48 @@ export function ChatBox({
         { role: "assistant", content: normalizedReply.text, timestamp: assistantTimestamp },
       ]);
     } catch (err: unknown) {
-      setError(readErrorMessage(err));
+      const msg = readErrorMessage(err);
+      setError(msg);
+      toast({
+        title: "Message failed to send",
+        description: msg,
+        variant: "error",
+        agent: glyphType,
+      });
     } finally {
       setLoading(false);
     }
   }
 
   function handleClear() {
-    if (
-      typeof window !== "undefined" &&
-      window.confirm("Are you sure you want to clear this conversation? This action cannot be undone.")
-    ) {
-      setMessages([]);
-      setInput("");
-      setError(null);
-      setLoading(false);
-      saveChatSession(sessionId, [], undefined, agentType);
-      if (onNewMessage) onNewMessage();
-    }
+    if (messages.length === 0) return;
+    setConfirmingClear(true);
+  }
+
+  function confirmClearConversation() {
+    setMessages([]);
+    setInput("");
+    setError(null);
+    setLoading(false);
+    setConfirmingClear(false);
+    saveChatSession(sessionId, [], undefined, agentType);
+    if (onNewMessage) onNewMessage();
+    toast({
+      title: "Conversation cleared",
+      variant: "info",
+      agent: glyphType,
+    });
   }
 
   if (!isMounted) {
-    return null;
+    return (
+      <div className={`w-full overflow-hidden rounded-2xl border border-[var(--border-default)] surface p-6 animate-pulse space-y-4 ${className}`.trim()}>
+        <div className="h-10 w-56 rounded-lg surface-elevated" />
+        <div className="h-64 rounded-xl surface-elevated" />
+        <div className="h-24 rounded-xl surface-elevated" />
+      </div>
+    );
   }
-
-  const glyphType: CampusAgentType =
-    agentType === "support" || agentType === "placement" || agentType === "health"
-      ? agentType
-      : "event";
 
   return (
     <div
@@ -230,7 +252,7 @@ export function ChatBox({
       </div>
 
       {/* Messages Canvas */}
-      <div className="flex h-[60vh] min-h-[440px] flex-col bg-[var(--bg-canvas)]">
+      <div className="flex h-[calc(100dvh-18rem)] min-h-[340px] sm:h-[60dvh] sm:min-h-[440px] flex-col bg-[var(--bg-canvas)]">
         <div
           role="log"
           aria-live="polite"
@@ -255,6 +277,34 @@ export function ChatBox({
           <div className="mx-4 mb-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 font-mono text-xs text-rose-700 dark:text-rose-300">
             <div className="font-semibold uppercase tracking-wider">INK DISPATCH ERROR // RETRIEVAL FAILED</div>
             <div className="mt-0.5 opacity-90">{error}</div>
+          </div>
+        ) : null}
+
+        {confirmingClear ? (
+          <div
+            role="region"
+            aria-label="Confirm clearing conversation"
+            className="mx-4 mb-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+          >
+            <span className="font-medium text-[var(--text-primary)]">
+              Clear this conversation? This cannot be undone.
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmingClear(false)}
+                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--border-default)] surface text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmClearConversation}
+                className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-rose-600 text-white hover:bg-rose-700 font-semibold cursor-pointer"
+              >
+                Confirm clear
+              </button>
+            </div>
           </div>
         ) : null}
 

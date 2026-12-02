@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Container } from "@/components/ui/Container";
 import { AgentGlyph } from "@/components/campus/AgentGlyphs";
 import { useReducedMotionSafe } from "@/components/campus/fx/useReducedMotionSafe";
+import { siteConfig } from "@/lib/siteConfig";
+import { useToast } from "@/components/ui/Toast";
 
 type BreathPhase = "Inhale" | "Hold" | "Exhale";
 
@@ -19,7 +21,9 @@ export default function HealthAgentPage() {
   const [selectedFreq, setSelectedFreq] = useState<number>(432);
   const [breathPhase, setBreathPhase] = useState<BreathPhase>("Inhale");
   const [isImmersiveMode, setIsImmersiveMode] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const { shouldSimplifyMotion } = useReducedMotionSafe();
+  const { toast } = useToast();
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const oscRef = useRef<OscillatorNode | null>(null);
@@ -134,7 +138,9 @@ export default function HealthAgentPage() {
     };
   }, [isPlayingAudio]);
 
-  const toggleAudio = (freq: number) => {
+  const toggleAudio = async (freq: number) => {
+    setAudioError(null);
+
     if (isPlayingAudio && selectedFreq === freq) {
       if (gainRef.current && audioCtxRef.current) {
         gainRef.current.gain.setTargetAtTime(0, audioCtxRef.current.currentTime, 0.05);
@@ -150,13 +156,24 @@ export default function HealthAgentPage() {
     }
 
     try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+
+      if (!AudioCtx) {
+        throw new Error("Web Audio API is unavailable in this browser.");
+      }
+
       if (!audioCtxRef.current || audioCtxRef.current.state === "closed") {
         audioCtxRef.current = new AudioCtx();
       }
 
       if (audioCtxRef.current.state === "suspended") {
-        audioCtxRef.current.resume();
+        await audioCtxRef.current.resume();
+      }
+
+      if (audioCtxRef.current.state !== "running") {
+        throw new Error("Audio playback is blocked until audio output is permitted.");
       }
 
       if (oscRef.current) {
@@ -189,6 +206,16 @@ export default function HealthAgentPage() {
       setIsPlayingAudio(true);
     } catch (e) {
       console.warn("AudioContext init error:", e);
+      const message =
+        "Browser audio playback was blocked or unavailable. Tap a frequency button again to enable sound, or use the visual breathing cadence.";
+      setIsPlayingAudio(false);
+      setAudioError(message);
+      toast({
+        title: "Audio playback unavailable",
+        description: message,
+        variant: "warning",
+        agent: "health",
+      });
     }
   };
 
@@ -196,7 +223,7 @@ export default function HealthAgentPage() {
 
   return (
     <div
-      className="min-h-screen py-8 sm:py-10 transition-colors duration-1000"
+      className="min-h-dvh py-8 sm:py-10 transition-colors duration-1000"
       style={{
         backgroundColor: "var(--bg-canvas)",
         color: "var(--text-primary)",
@@ -211,11 +238,11 @@ export default function HealthAgentPage() {
               <span>HEALTH & WELLNESS AGENT · CONFIDENTIAL SANCTUARY</span>
             </div>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl surface-elevated border border-[var(--agent-health)]/40 flex items-center justify-center">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl surface-elevated border border-[var(--agent-health)]/40 flex items-center justify-center shrink-0">
                   <AgentGlyph type="health" size={22} color="var(--agent-health)" />
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[var(--text-primary)]">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold tracking-tight text-[var(--text-primary)] break-words">
                   Health & Wellness Sanctuary
                 </h1>
               </div>
@@ -223,7 +250,7 @@ export default function HealthAgentPage() {
               <button
                 type="button"
                 onClick={() => setIsImmersiveMode(true)}
-                className="inline-flex items-center gap-2 rounded-xl border border-[var(--agent-health)]/40 bg-[var(--agent-health)]/10 px-4 py-2 font-mono text-xs font-semibold text-[var(--agent-health)] hover:bg-[var(--agent-health)]/20 transition cursor-pointer self-start sm:self-auto"
+                className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-[var(--agent-health)]/40 bg-[var(--agent-health)]/10 px-4 py-2 font-mono text-xs font-semibold text-[var(--agent-health)] hover:bg-[var(--agent-health)]/20 transition cursor-pointer self-start sm:self-auto shrink-0"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
@@ -239,9 +266,9 @@ export default function HealthAgentPage() {
           {/* Interactive Tools Grid */}
           <div className="grid gap-6 lg:grid-cols-12 items-stretch">
             {/* Audio Relaxation Synthesizer */}
-            <div className="rounded-2xl surface border border-[var(--border-default)] p-6 sm:p-7 lg:col-span-7 flex flex-col justify-between space-y-6 shadow-sm">
+            <div className="rounded-2xl surface border border-[var(--border-default)] p-6 sm:p-7 lg:col-span-7 flex flex-col justify-between space-y-6 shadow-sm min-w-0">
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--agent-health)] font-bold">
                     WEB AUDIO SYNTHESIZER
                   </span>
@@ -249,9 +276,9 @@ export default function HealthAgentPage() {
                     {isPlayingAudio ? "STATUS: PLAYING" : "STATUS: IDLE"}
                   </span>
                 </div>
-                <h3 className="text-xl font-bold font-display text-[var(--text-primary)]">
+                <h2 className="text-xl font-bold font-display text-[var(--text-primary)]">
                   Binaural Relaxation Frequencies
-                </h3>
+                </h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   Real-time client-side sine wave generator calibrated to scientific parasympathetic resonance windows.
                 </p>
@@ -283,9 +310,11 @@ export default function HealthAgentPage() {
                   const isActive = isPlayingAudio && selectedFreq === item.freq;
                   return (
                     <button
+                      type="button"
                       key={item.freq}
+                      aria-pressed={isActive}
                       onClick={() => toggleAudio(item.freq)}
-                      className={`flex flex-col items-start justify-between rounded-xl border p-4 text-left transition cursor-pointer ${
+                      className={`min-h-[44px] flex flex-col items-start justify-between rounded-xl border p-4 text-left transition cursor-pointer ${
                         isActive
                           ? "border-[var(--agent-health)] bg-[var(--agent-health)]/10 text-[var(--text-primary)] shadow-sm font-semibold"
                           : "border-[var(--border-default)] surface-elevated text-[var(--text-secondary)] hover:border-[var(--border-hover)]"
@@ -303,19 +332,28 @@ export default function HealthAgentPage() {
                 })}
               </div>
 
-              <div className="border-t border-[var(--border-default)] pt-3.5 font-mono text-xs text-[var(--text-muted)] flex justify-between">
+              {audioError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs text-[var(--text-primary)] leading-relaxed"
+                >
+                  {audioError}
+                </div>
+              )}
+
+              <div className="border-t border-[var(--border-default)] pt-3.5 font-mono text-xs text-[var(--text-muted)] flex flex-wrap justify-between gap-2">
                 <span>INTENSITY: -18dB CALIBRATED</span>
                 <span className="text-[var(--agent-health)] font-semibold">STATE: BALANCED</span>
               </div>
             </div>
 
             {/* Breathing Pacer & Quick Triage */}
-            <div className="rounded-2xl surface border border-[var(--border-default)] p-6 sm:p-7 lg:col-span-5 flex flex-col justify-between space-y-6 shadow-sm">
+            <div className="rounded-2xl surface border border-[var(--border-default)] p-6 sm:p-7 lg:col-span-5 flex flex-col justify-between space-y-6 shadow-sm min-w-0">
               <div className="space-y-1.5">
                 <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--agent-health)] font-bold">
                   RESPIRATORY PACER
                 </span>
-                <h3 className="text-xl font-bold font-display text-[var(--text-primary)]">4-4-4 Box Breathing</h3>
+                <h2 className="text-xl font-bold font-display text-[var(--text-primary)]">4-4-4 Box Breathing</h2>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   Synchronize your breathing with the pulsing visual ring to decrease stress and restore mental clarity.
                 </p>
@@ -350,10 +388,23 @@ export default function HealthAgentPage() {
                 </motion.div>
               </div>
 
-              {/* Campus Hotline */}
+              {/* Campus Support Information */}
               <div className="rounded-xl border border-[var(--border-default)] surface-elevated p-3.5 font-mono text-xs space-y-1">
-                <div className="text-[var(--text-muted)] uppercase text-[10px]">CAMPUS CLINIC HOTLINE · 100% CONFIDENTIAL</div>
-                <div className="text-[var(--agent-health)] font-semibold text-sm">1800-CAMPUS-CARE (24/7)</div>
+                <div className="text-[var(--text-muted)] uppercase text-[10px]">
+                  CAMPUS CLINIC SUPPORT
+                </div>
+                {siteConfig.careHotlineDisplay && siteConfig.careHotlineTel ? (
+                  <a
+                    href={`tel:${siteConfig.careHotlineTel}`}
+                    className="min-h-[44px] inline-flex items-center text-[var(--agent-health)] font-semibold text-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded"
+                  >
+                    {siteConfig.careHotlineDisplay}
+                  </a>
+                ) : (
+                  <p className="text-[var(--text-secondary)] text-xs leading-relaxed">
+                    Contact your campus counseling service or local emergency number.
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -364,22 +415,26 @@ export default function HealthAgentPage() {
       <AnimatePresence>
         {isImmersiveMode && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Immersive box breathing exercise"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex flex-col items-center justify-between p-8 bg-[var(--bg-canvas)]/95 transition-colors duration-700"
+            className="fixed inset-0 z-50 flex flex-col items-center justify-between p-5 sm:p-8 transition-colors duration-700"
             style={{
+              backgroundColor: "var(--bg-canvas)",
               backgroundImage: `radial-gradient(closest-side, ${activePhase.bg} 0%, transparent 100%)`,
             }}
           >
-            <div className="w-full flex items-center justify-between max-w-4xl">
+            <div className="w-full flex flex-wrap items-center justify-between gap-3 max-w-4xl pt-[env(safe-area-inset-top)]">
               <div className="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
                 IMMERSIVE BOX BREATHING // 4-4-4
               </div>
               <button
                 type="button"
                 onClick={() => setIsImmersiveMode(false)}
-                className="rounded-full border border-[var(--border-default)] surface px-4 py-1.5 font-mono text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)] cursor-pointer"
+                className="min-h-[44px] rounded-full border border-[var(--border-default)] surface px-4 py-2 font-mono text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)] cursor-pointer"
               >
                 Close [Esc]
               </button>
@@ -391,11 +446,11 @@ export default function HealthAgentPage() {
                   shouldSimplifyMotion
                     ? { opacity: 1 }
                     : {
-                        scale: breathPhase === "Inhale" ? 1.3 : breathPhase === "Hold" ? 1.15 : 0.85,
+                        scale: breathPhase === "Inhale" ? 1.25 : breathPhase === "Hold" ? 1.12 : 0.85,
                       }
                 }
                 transition={{ duration: 3.8, ease: "easeInOut" }}
-                className="flex h-64 w-64 items-center justify-center rounded-full border-4 shadow-2xl transition-colors duration-1000"
+                className="flex h-48 w-48 sm:h-64 sm:w-64 items-center justify-center rounded-full border-4 shadow-2xl transition-colors duration-1000"
                 style={{
                   borderColor: activePhase.color,
                   backgroundColor: "var(--bg-surface)",

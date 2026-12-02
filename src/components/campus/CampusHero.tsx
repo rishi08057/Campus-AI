@@ -26,38 +26,38 @@ const AGENT_HIGHLIGHTS: Record<
 > = {
   event: {
     title: "Event Agent",
-    tag: "SEMANTIC RAG",
-    status: "18+ Live Events",
-    sampleQuery: "Find AI/ML hackathons this weekend with team registration open",
-    sampleReply: "Found 'Campus HackNova 2026' (Tech Lab 4) & 'AI Sprint'. 4-member teams eligible. One-click RSVP ready.",
-    badgeText: "Instant QR Ticket",
+    tag: "EVENT DISCOVERY",
+    status: "Sample Workflow",
+    sampleQuery: "Find campus hackathons or technical workshops with open spots",
+    sampleReply: "Sample preview: search campus events by topic and RSVP directly to view a QR ticket in your wallet.",
+    badgeText: "QR Ticket Wallet",
     route: "/agents/event",
   },
   support: {
     title: "Support Agent",
     tag: "CAMPUS QA",
-    status: "24/7 Active",
-    sampleQuery: "What are the central library hours during exam week?",
-    sampleReply: "Central Reading Room remains open 24/7 with active security. IEEE/ACM portals accessible on campus Wi-Fi.",
-    badgeText: "Handbook §4.2",
+    status: "Sample Workflow",
+    sampleQuery: "Where do I find library schedules and exam policy details?",
+    sampleReply: "Sample preview: ask academic handbook or campus facility questions inside the multi-turn chat hub.",
+    badgeText: "Handbook Help",
     route: "/agents/support",
   },
   placement: {
     title: "Placement Agent",
     tag: "CAREER RADAR",
-    status: "42+ Drives Active",
-    sampleQuery: "Which tech companies are hiring for SDE interns this month?",
-    sampleReply: "Google & Microsoft drives open next week. CGPA cutoff 7.5. Your profile has an 88% skills match.",
-    badgeText: "ATS Score: 92/100",
+    status: "Sample Workflow",
+    sampleQuery: "How do I prepare for campus software interviews and resume screening?",
+    sampleReply: "Sample preview: explore interview simulation, aptitude drills, and resume preparation modules.",
+    badgeText: "Career Modules",
     route: "/agents/placement",
   },
   health: {
     title: "Health Agent",
-    tag: "STUDENT CARE",
-    status: "Confidential",
-    sampleQuery: "I'm feeling burnt out before finals. Can I book counseling?",
-    sampleReply: "Confidential 1-on-1 counseling is open at Wellness Center, Rm 102. Or start a 4-minute box breathing loop now.",
-    badgeText: "100% Private",
+    tag: "WELLNESS STUDIO",
+    status: "Sample Workflow",
+    sampleQuery: "Start a calming breathing break and soundscape before study",
+    sampleReply: "Sample preview: run the 4-4-4 box breathing pacer with optional local Web Audio tones in your browser.",
+    badgeText: "Web Audio Pacer",
     route: "/agents/health",
   },
 };
@@ -157,25 +157,25 @@ function ProofMarquee({
         ref={trackRef}
         className="flex w-max items-center gap-8 whitespace-nowrap text-mono text-xs sm:text-sm text-[var(--text-muted)] uppercase tracking-[0.2em] select-none"
       >
-        <span>1,200+ Offline Verified Passes</span>
+        <span>4 Specialist Agent Workspaces</span>
         <span>•</span>
-        <span>Sub-80ms Gate Check-in</span>
+        <span>Local SVG QR Pass Wallet</span>
         <span>•</span>
-        <span>Zero Hallucination Handbook QA</span>
+        <span>Webcam QR Gate Check-In</span>
         <span>•</span>
-        <span>40Hz Binaural Wellness Synthesizer</span>
+        <span>Web Audio 4-4-4 Breathing Studio</span>
         <span>•</span>
-        <span>ATS Resume Keyword Radar</span>
+        <span>Light Paper &amp; Night Ink Themes</span>
         <span>•</span>
-        <span>1,200+ Offline Verified Passes</span>
+        <span>4 Specialist Agent Workspaces</span>
         <span>•</span>
-        <span>Sub-80ms Gate Check-in</span>
+        <span>Local SVG QR Pass Wallet</span>
         <span>•</span>
-        <span>Zero Hallucination Handbook QA</span>
+        <span>Webcam QR Gate Check-In</span>
         <span>•</span>
-        <span>40Hz Binaural Wellness Synthesizer</span>
+        <span>Web Audio 4-4-4 Breathing Studio</span>
         <span>•</span>
-        <span>ATS Resume Keyword Radar</span>
+        <span>Light Paper &amp; Night Ink Themes</span>
       </div>
     </div>
   );
@@ -228,26 +228,28 @@ export function CampusHero() {
   return (
     <section
       ref={sectionRef}
-      className="relative pt-28 pb-16 sm:pb-24 overflow-hidden"
+      className="relative pt-24 sm:pt-28 pb-16 sm:pb-24 overflow-x-clip"
       style={{ backgroundColor: "var(--bg-canvas)" }}
     >
-      {/* Dynamic Ink-Bleed Gradient Blob (Pre-feathered radial gradient, zero CSS filter blur) */}
-      <div
-        className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[460px] rounded-full opacity-20 dark:opacity-25 mix-blend-multiply dark:mix-blend-screen"
-        style={{
-          background: `radial-gradient(closest-side, ${currentColor} 0%, var(--accent-to) 42%, transparent 100%)`,
-        }}
-      />
+      {/* Dynamic Ink-Bleed Gradient Blob (Contained to prevent overflow) */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div
+          className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(780px,100%)] h-[460px] rounded-full opacity-20 dark:opacity-25 mix-blend-multiply dark:mix-blend-screen"
+          style={{
+            background: `radial-gradient(closest-side, ${currentColor} 0%, var(--accent-to) 42%, transparent 100%)`,
+          }}
+        />
+      </div>
 
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Eyebrow Pill */}
         <div className="text-center mb-6">
           <div
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border-default)] surface-glass text-mono text-[11px] shadow-sm select-none"
+            className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-3.5 py-1.5 rounded-full border border-[var(--border-default)] surface-glass text-mono text-[11px] shadow-sm select-none max-w-full"
             style={{ color: "var(--text-secondary)" }}
           >
             <span
-              className="w-1.5 h-1.5 rounded-full animate-pulse transition-colors duration-300"
+              className="w-1.5 h-1.5 rounded-full animate-pulse transition-colors duration-300 shrink-0"
               style={{ backgroundColor: currentColor }}
             />
             <span>The Living Paper Ecosystem</span>
@@ -259,9 +261,9 @@ export function CampusHero() {
         {/* ── Kinetic Headline with Sparky Overlap ── */}
         <div className="relative mb-12 lg:mb-16">
           <div className="max-w-4xl mx-auto text-center relative z-10">
-            <h1 className="font-display font-extrabold text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-[-0.035em] leading-[1.04] text-[var(--text-primary)]">
+            <h1 className="font-display font-extrabold text-[2.25rem] sm:text-6xl md:text-7xl lg:text-8xl tracking-[-0.035em] leading-[1.06] text-[var(--text-primary)] break-words">
               Your campus life, entirely{" "}
-              <span className="relative inline-block whitespace-nowrap">
+              <span className="relative inline-block sm:whitespace-nowrap">
                 <span
                   className="font-black transition-colors duration-500"
                   style={{ color: currentColor }}
@@ -277,12 +279,12 @@ export function CampusHero() {
               Semantic discovery, cryptographic QR ticket passes, and 24/7 academic guidance on tactile paper.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-              <MagneticButton href="/signup" variant="primary" showArrow className="px-7 py-3 text-sm font-semibold">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+              <MagneticButton href="/signup" variant="primary" showArrow className="min-h-[44px] px-6 sm:px-7 py-3 text-sm font-semibold">
                 Get Your Pass Free
               </MagneticButton>
 
-              <MagneticButton href="#demo" variant="secondary" className="px-6 py-3 text-sm font-medium">
+              <MagneticButton href="#demo" variant="secondary" className="min-h-[44px] px-5 sm:px-6 py-3 text-sm font-medium">
                 Try Live Command Sandbox ↓
               </MagneticButton>
             </div>
@@ -299,19 +301,20 @@ export function CampusHero() {
         </div>
 
         {/* ── Live "Mission Feed" Peeling Stack ── */}
-        <div className="max-w-3xl mx-auto relative z-20">
-          <div className="flex items-center justify-between gap-3 mb-4 w-full max-w-xl mx-auto">
-            <div className="flex items-center gap-1.5 p-1 rounded-2xl border border-[var(--border-default)] surface-glass shadow-sm flex-wrap sm:flex-nowrap">
+        <div className="max-w-3xl mx-auto relative z-20 min-w-0">
+          <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2.5 mb-4 w-full max-w-xl mx-auto">
+            <div className="flex items-center justify-center gap-1 p-1 rounded-2xl border border-[var(--border-default)] surface-glass shadow-sm flex-wrap sm:flex-nowrap">
               {AGENTS_LIST.map((agentKey) => {
                 const active = selectedAgent === agentKey;
                 const color = campusAgentColors[agentKey].hex;
                 return (
                   <button
                     key={agentKey}
+                    type="button"
                     onClick={() => handleSelectAgent(agentKey)}
                     onMouseEnter={() => handleSelectAgent(agentKey)}
                     onTouchStart={() => handleSelectAgent(agentKey)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer select-none ${
+                    className={`min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer select-none ${
                       active
                         ? "surface text-[var(--text-primary)] shadow-sm border border-[var(--border-default)] font-semibold"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -328,19 +331,20 @@ export function CampusHero() {
             </div>
 
             <button
+              type="button"
               onClick={() => setIsPaused(!isPaused)}
-              className="p-2 rounded-xl border border-[var(--border-default)] surface-glass text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer select-none flex items-center gap-1 text-xs font-mono"
+              className="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl border border-[var(--border-default)] surface-glass text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer select-none flex items-center gap-1.5 text-xs font-mono"
               aria-label={isPaused ? "Resume auto-cycling mission feed" : "Pause auto-cycling mission feed"}
               title={isPaused ? "Resume feed" : "Pause feed"}
             >
-              <span>{isPaused ? "▶" : "❚❚"}</span>
-              <span className="hidden sm:inline text-[10px]">{isPaused ? "Play" : "Pause"}</span>
+              <span aria-hidden="true">{isPaused ? "▶" : "❚❚"}</span>
+              <span className="text-[11px]">{isPaused ? "Play" : "Pause"}</span>
             </button>
           </div>
 
           <div className="relative min-h-[220px]">
             <div className="sr-only">
-              <h3>{current.title} Mission Preview</h3>
+              <h2>{current.title} Mission Preview</h2>
               <p>Tag: {current.tag}</p>
               <p>Query: {current.sampleQuery}</p>
               <p>Answer: {current.sampleReply}</p>
@@ -353,13 +357,13 @@ export function CampusHero() {
                 animate={{ opacity: 1, y: 0, rotateX: 0 }}
                 exit={{ opacity: 0, y: -14, rotateX: simplify ? 0 : -5 }}
                 transition={simplify ? { duration: 0.01 } : SPRING_TACTILE}
-                className="surface rounded-2xl p-5 sm:p-6 border border-[var(--border-default)] shadow-lg relative overflow-hidden paper-crease"
+                className="surface rounded-2xl p-4 sm:p-6 border border-[var(--border-default)] shadow-lg relative overflow-hidden paper-crease"
                 aria-hidden="true"
               >
                 <div className="washi-tape top-[-7px] right-8 w-20" />
 
-                <div className="flex items-center justify-between pb-3 border-b border-[var(--border-default)] mb-4">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-default)] mb-4">
+                  <div className="flex items-center gap-2 min-w-0">
                     <span className="text-mono text-[10px] font-bold" style={{ color: currentColor }}>
                       {current.tag}
                     </span>
@@ -368,7 +372,7 @@ export function CampusHero() {
                   </div>
 
                   <span
-                    className="px-2.5 py-0.5 rounded-full text-[10px] font-mono border"
+                    className="px-2.5 py-0.5 rounded-full text-[10px] font-mono border shrink-0"
                     style={{
                       borderColor: `${currentColor}40`,
                       backgroundColor: `${currentColor}12`,
@@ -380,15 +384,15 @@ export function CampusHero() {
                 </div>
 
                 <div className="mb-3 text-xs sm:text-sm font-semibold text-[var(--text-primary)] flex items-start gap-2">
-                  <span className="text-[var(--accent)] font-mono select-none">Q:</span>
-                  <span>{current.sampleQuery}</span>
+                  <span className="text-[var(--accent)] font-mono select-none shrink-0">Q:</span>
+                  <span className="min-w-0 break-words">{current.sampleQuery}</span>
                 </div>
 
                 <div className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed flex items-start gap-2 bg-[var(--bg-elevated)] p-3 rounded-xl border border-[var(--border-default)]">
-                  <span className="font-mono text-[10px] font-bold uppercase select-none" style={{ color: currentColor }}>
+                  <span className="font-mono text-[10px] font-bold uppercase select-none shrink-0 mt-0.5" style={{ color: currentColor }}>
                     {selectedAgent}:
                   </span>
-                  <span>
+                  <span className="min-w-0 break-words">
                     <TypewriterReply
                       text={current.sampleReply}
                       active={isInView}

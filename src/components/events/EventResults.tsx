@@ -64,14 +64,15 @@ export function EventResults({
   if (error) {
     return (
       <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-8 text-center space-y-4">
-        <div className="font-mono text-xs uppercase tracking-wider text-rose-600 font-bold">
+        <div className="font-mono text-xs uppercase tracking-wider text-rose-700 dark:text-rose-300 font-bold">
           TELEMETRY FAILURE // EVENT FEED UNREACHABLE
         </div>
-        <p className="text-sm text-rose-950 font-medium">{error}</p>
+        <p className="text-sm text-rose-800 dark:text-rose-200 font-medium">{error}</p>
         {onRetry && (
           <button
+            type="button"
             onClick={onRetry}
-            className="inline-flex rounded-full border border-[var(--border-default)] surface-elevated px-5 py-2 font-mono text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)] transition cursor-pointer"
+            className="min-h-[44px] inline-flex items-center justify-center rounded-full border border-[var(--border-default)] surface-elevated px-5 py-2 font-mono text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)] transition cursor-pointer"
           >
             Retry Connection
           </button>
@@ -83,16 +84,16 @@ export function EventResults({
   // Empty state
   if (events.length === 0) {
     return (
-      <div className="rounded-2xl border border-[var(--border-default)] surface p-12 text-center space-y-3">
+      <div className="rounded-2xl border border-[var(--border-default)] surface p-8 sm:p-12 text-center space-y-3">
         <div className="w-12 h-12 mx-auto rounded-xl surface-elevated border border-[var(--border-default)] flex items-center justify-center mb-2">
           <AgentGlyph type="event" size={20} color="var(--agent-event)" />
         </div>
         <div className="font-mono text-xs uppercase tracking-widest text-[var(--agent-event)]">
           RADAR QUIET
         </div>
-        <h3 className="font-display text-xl font-bold text-[var(--text-primary)]">
+        <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
           {isSearching ? "No Matching Events Found" : "No Campus Events Scheduled"}
-        </h3>
+        </h2>
         <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
           {isSearching
             ? "Try broadening your search query or selecting a different category filter."
@@ -103,21 +104,24 @@ export function EventResults({
   }
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {events.map((event) => (
-        <EventCard
-          key={event.id}
-          id={event.id}
-          title={event.title}
-          description={event.description}
-          venue={event.venue}
-          category={event.category}
-          datetime={event.datetime}
-          isInitialSaved={savedEventIds.includes(event.id)}
-          isInitialRegistered={registeredEventIds.includes(event.id)}
-        />
-      ))}
-    </div>
+    <section aria-label="Event Directory Results">
+      <h2 className="sr-only">Matching Campus Events</h2>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {events.map((event) => (
+          <EventCard
+            key={event.id}
+            id={event.id}
+            title={event.title}
+            description={event.description}
+            venue={event.venue}
+            category={event.category}
+            datetime={event.datetime}
+            isInitialSaved={savedEventIds.includes(event.id)}
+            isInitialRegistered={registeredEventIds.includes(event.id)}
+          />
+        ))}
+      </div>
+    </section>
   );
 }
 

@@ -51,21 +51,21 @@ export default function EventAgentPage() {
   ];
 
   return (
-    <div className="min-h-screen py-8 sm:py-10" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+    <div className="min-h-dvh py-8 sm:py-10" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
       <Container>
         <div className="space-y-7">
           {/* Header */}
           <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-default)] pb-6 sm:flex-row sm:items-end">
-            <div className="space-y-2">
+            <div className="space-y-2 min-w-0">
               <div className="inline-flex items-center gap-2 font-mono text-xs text-[var(--agent-event)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--agent-event)] animate-pulse" />
                 <span>AUTONOMOUS EVENT MATRIX · RAG SEMANTIC RETRIEVAL</span>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl surface-elevated border border-[var(--agent-event)]/40 flex items-center justify-center">
-                  <AgentGlyph type="event" size={22} color="#10B981" />
+                <div className="w-10 h-10 rounded-xl surface-elevated border border-[var(--agent-event)]/40 flex items-center justify-center shrink-0">
+                  <AgentGlyph type="event" size={22} color="var(--agent-event)" />
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-[var(--text-primary)]">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-display tracking-tight text-[var(--text-primary)] break-words">
                   Event Agent Mission Hub
                 </h1>
               </div>
@@ -76,7 +76,7 @@ export default function EventAgentPage() {
 
             <Link
               href="/agents/event/events"
-              className="btn-primary px-5 py-2.5 text-xs font-semibold whitespace-nowrap shadow-lg shadow-purple-500/20"
+              className="btn-primary min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 text-xs font-semibold whitespace-nowrap shadow-lg shadow-purple-500/20"
             >
               <span>Browse All Events →</span>
             </Link>
@@ -88,7 +88,7 @@ export default function EventAgentPage() {
               <Link
                 key={feature.title}
                 href={feature.href}
-                className="group flex flex-col justify-between rounded-xl surface border border-[var(--border-default)] p-5 transition-all duration-200 hover:border-[var(--agent-event)]/50 hover:-translate-y-0.5"
+                className="group flex flex-col justify-between rounded-xl surface border border-[var(--border-default)] p-5 transition-all duration-200 hover:border-[var(--agent-event)]/50 hover:-translate-y-0.5 min-w-0"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3.5">
@@ -97,14 +97,14 @@ export default function EventAgentPage() {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={feature.icon} />
                       </svg>
                     </div>
-                    <span className="font-mono text-[10px] rounded-full border border-[var(--agent-event)]/30 bg-[var(--agent-event)]/10 px-2 py-0.2 text-[var(--agent-event)] font-semibold">
+                    <span className="font-mono text-[10px] rounded-full border border-[var(--agent-event)]/30 bg-[var(--agent-event)]/10 px-2 py-0.5 text-[var(--agent-event)] font-semibold">
                       {feature.tag}
                     </span>
                   </div>
 
-                  <h3 className="text-base font-bold font-display text-[var(--text-primary)] group-hover:text-[var(--agent-event)] transition-colors mb-1.5">
+                  <h2 className="text-base font-bold font-display text-[var(--text-primary)] group-hover:text-[var(--agent-event)] transition-colors mb-1.5">
                     {feature.title}
-                  </h3>
+                  </h2>
                   <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                     {feature.description}
                   </p>

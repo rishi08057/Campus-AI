@@ -22,7 +22,7 @@ export function EventFilters({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
           Filter by category
         </span>
@@ -34,7 +34,7 @@ export function EventFilters({
         )}
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-nowrap overflow-x-auto pb-1.5 -mx-1 px-1 sm:flex-wrap sm:overflow-visible sm:pb-0 sm:mx-0 sm:px-0 gap-2">
         {categories.map((category) => {
           const isActive = activeFilter === category;
           const label = category === "all" ? "All categories" : category;
@@ -43,9 +43,10 @@ export function EventFilters({
             <button
               key={category}
               type="button"
+              aria-pressed={isActive}
               onClick={() => onFilterChange(category)}
               disabled={isLoading}
-              className={`relative inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-semibold transition-colors cursor-pointer select-none ${
+              className={`shrink-0 min-h-[44px] relative inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-semibold transition-colors cursor-pointer select-none ${
                 isActive
                   ? "text-[var(--agent-event)] font-bold"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50"

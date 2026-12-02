@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { CampusAgentType, campusAgentColors } from "./AgentGlyphs";
+import { siteConfig } from "@/lib/siteConfig";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -21,6 +23,7 @@ export function CommandPalette({
   onOpenChange,
   onSelectAgent,
 }: CommandPaletteProps) {
+  const router = useRouter();
   const { theme, toggleTheme } = useTheme();
   const [search, setSearch] = useState("");
   const [easterEggMessage, setEasterEggMessage] = useState<string | null>(null);
@@ -82,7 +85,7 @@ export function CommandPalette({
       role="dialog"
       aria-modal="true"
       aria-label="CampusAI Command Palette"
-      className="fixed inset-0 z-[100] flex items-start justify-center pt-[14vh] px-4 sm:px-6"
+      className="fixed inset-0 z-[100] flex items-start justify-center pt-[10vh] sm:pt-[14vh] px-3 sm:px-6"
     >
       {/* Backdrop */}
       <div
@@ -97,18 +100,25 @@ export function CommandPalette({
           className="flex flex-col w-full"
         >
           {/* Top Search Input with Pencil Icon */}
-          <div className="flex items-center px-4 border-b border-[var(--border-default)] bg-[var(--bg-elevated)]">
-            <span className="text-[var(--text-faint)] text-base mr-3 select-none">✎</span>
+          <div className="flex items-center px-3 sm:px-4 border-b border-[var(--border-default)] bg-[var(--bg-elevated)] gap-2">
+            <span className="text-[var(--text-faint)] text-base shrink-0 select-none" aria-hidden="true">✎</span>
             <Command.Input
               value={search}
               onValueChange={handleSearchChange}
               placeholder="Search agents, jump to sections, or type 'coffee'..."
-              className="w-full py-4 bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none font-mono"
+              className="w-full min-w-0 py-3.5 sm:py-4 bg-transparent text-base sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none font-mono"
               autoFocus
             />
-            <kbd className="px-2 py-0.5 text-[11px] rounded bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-muted)] font-mono select-none">
-              ESC
-            </kbd>
+            <button
+              type="button"
+              onClick={closePalette}
+              aria-label="Close command palette"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+            >
+              <span className="px-2 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-default)]">
+                ESC
+              </span>
+            </button>
           </div>
 
           {/* Easter Egg Banner */}
@@ -137,10 +147,10 @@ export function CommandPalette({
                   onSelect={() =>
                     runCommand(() => {
                       onSelectAgent?.(agent);
-                      window.location.hash = "#demo";
+                      router.push("/#demo");
                     })
                   }
-                  className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer aria-selected:bg-[var(--bg-elevated)] aria-selected:text-[var(--text-primary)] transition-colors"
+                  className="flex items-center justify-between gap-2 min-h-[44px] px-3 py-2.5 rounded-xl text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer aria-selected:bg-[var(--bg-elevated)] aria-selected:text-[var(--text-primary)] transition-colors"
                 >
                   <div className="flex items-center gap-2.5">
                     <span
@@ -151,11 +161,11 @@ export function CommandPalette({
                   </div>
                   <span className="text-[11px] font-mono text-[var(--text-muted)]">
                     {agent === "event"
-                      ? "QR Tickets & RAG"
+                      ? "QR Tickets & Search"
                       : agent === "support"
-                      ? "Handbook §4.2"
+                      ? "Handbook Help"
                       : agent === "placement"
-                      ? "ATS Match Radar"
+                      ? "Career Radar"
                       : "4-4-4 Breathing"}
                   </span>
                 </Command.Item>
@@ -169,29 +179,29 @@ export function CommandPalette({
             >
               <Command.Item
                 value="features"
-                onSelect={() => runCommand(() => (window.location.hash = "#features"))}
-                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer aria-selected:bg-[var(--bg-elevated)] aria-selected:text-[var(--text-primary)] transition-colors"
+                onSelect={() => runCommand(() => router.push("/#features"))}
+                className="flex items-center justify-between gap-2 min-h-[44px] px-3 py-2.5 rounded-xl text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer aria-selected:bg-[var(--bg-elevated)] aria-selected:text-[var(--text-primary)] transition-colors"
               >
                 <span>Event Lifecycle Showcase</span>
-                <span className="text-[11px] font-mono text-[var(--text-muted)]">#features</span>
+                <span className="text-[11px] font-mono text-[var(--text-muted)]">/#features</span>
               </Command.Item>
 
               <Command.Item
                 value="agents"
-                onSelect={() => runCommand(() => (window.location.hash = "#agents"))}
-                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer aria-selected:bg-[var(--bg-elevated)] aria-selected:text-[var(--text-primary)] transition-colors"
+                onSelect={() => runCommand(() => router.push("/#agents"))}
+                className="flex items-center justify-between gap-2 min-h-[44px] px-3 py-2.5 rounded-xl text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer aria-selected:bg-[var(--bg-elevated)] aria-selected:text-[var(--text-primary)] transition-colors"
               >
                 <span>4-Agent Bento Matrix</span>
-                <span className="text-[11px] font-mono text-[var(--text-muted)]">#agents</span>
+                <span className="text-[11px] font-mono text-[var(--text-muted)]">/#agents</span>
               </Command.Item>
 
               <Command.Item
                 value="demo"
-                onSelect={() => runCommand(() => (window.location.hash = "#demo"))}
-                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer aria-selected:bg-[var(--bg-elevated)] aria-selected:text-[var(--text-primary)] transition-colors"
+                onSelect={() => runCommand(() => router.push("/#demo"))}
+                className="flex items-center justify-between gap-2 min-h-[44px] px-3 py-2.5 rounded-xl text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer aria-selected:bg-[var(--bg-elevated)] aria-selected:text-[var(--text-primary)] transition-colors"
               >
                 <span>Live Interactive Sandbox</span>
-                <span className="text-[11px] font-mono text-[var(--text-muted)]">#demo</span>
+                <span className="text-[11px] font-mono text-[var(--text-muted)]">/#demo</span>
               </Command.Item>
             </Command.Group>
 
@@ -203,7 +213,7 @@ export function CommandPalette({
               <Command.Item
                 value="toggle theme"
                 onSelect={() => runCommand(toggleTheme)}
-                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer aria-selected:bg-[var(--bg-elevated)] aria-selected:text-[var(--text-primary)] transition-colors"
+                className="flex items-center justify-between gap-2 min-h-[44px] px-3 py-2.5 rounded-xl text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer aria-selected:bg-[var(--bg-elevated)] aria-selected:text-[var(--text-primary)] transition-colors"
               >
                 <span>Toggle Theme Mode</span>
                 <span className="text-[11px] font-mono text-[var(--text-muted)]">
@@ -214,9 +224,9 @@ export function CommandPalette({
           </Command.List>
 
           {/* Footer Bar */}
-          <div className="flex items-center justify-between px-4 py-2.5 bg-[var(--bg-elevated)] border-t border-[var(--border-default)] text-[11px] text-[var(--text-muted)] font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[var(--bg-elevated)] border-t border-[var(--border-default)] text-[11px] text-[var(--text-muted)] font-mono">
             <span>Navigation: ↑ ↓ Enter</span>
-            <span>CampusAI Living Paper Core</span>
+            <span>{siteConfig.siteName} Living Paper</span>
           </div>
         </Command>
       </div>

@@ -1,190 +1,111 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
 import { Container } from "@/components/ui/Container";
-import { ChatBox } from "@/components/chat/ChatBox";
-import {
-  getAllSessions,
-  ChatSession,
-  deleteChatSession,
-} from "@/lib/chatStorage";
-import { v4 as uuidv4 } from "uuid";
+import Link from "next/link";
+import { AgentGlyph } from "@/components/campus/AgentGlyphs";
 
 export default function SupportAgentPage() {
-  const [sessionId, setSessionId] = useState<string>("");
-  const [sessions, setSessions] = useState<ChatSession[]>([]);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-
-    const allSessions = getAllSessions("support");
-    setSessions(allSessions);
-
-    setSessionId(uuidv4());
-  }, []);
-
-  const handleNewChat = () => {
-    setSessionId(uuidv4());
-  };
-
-  const handleSelectSession = (id: string) => {
-    setSessionId(id);
-  };
-
-  const handleDeleteSession = (
-    e: React.MouseEvent,
-    id: string
-  ) => {
-    e.stopPropagation();
-
-    if (window.confirm("Delete this chat?")) {
-      deleteChatSession(id);
-
-      setSessions(getAllSessions("support"));
-
-      if (sessionId === id) {
-        setSessionId(uuidv4());
-      }
-    }
-  };
-
-  const refreshSessions = useCallback(() => {
-    setSessions(getAllSessions("support"));
-  }, []);
-
-  const quickActions = [
+  const supportCategories = [
     {
-      label: "Attendance Policy",
-      prompt: "What is the university's attendance policy and minimum requirement?",
+      title: "Faculty Office Hours",
+      desc: "Live directory of department professor cabin locations and consultation slots.",
+      icon: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z",
+      status: "SYNCED",
     },
     {
-      label: "Exam Information",
-      prompt: "What are the rules and guidelines for semester-end examinations?",
+      title: "Exam & Project Timelines",
+      desc: "Instant queries for course syllabus deadlines, test halls, and grade rubrics.",
+      icon: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z",
+      status: "UPDATED",
     },
     {
-      label: "Faculty Directory",
-      prompt: "How can I contact my professors or view the faculty directory?",
+      title: "Campus Building Locator",
+      desc: "Floor coordinates, lecture hall directions, and high-speed Wi-Fi config.",
+      icon: "M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z",
+      status: "ONLINE",
     },
     {
-      label: "Room Locations",
-      prompt: "How do I locate classrooms and buildings on campus?",
+      title: "Administrative Handbook QA",
+      desc: "Semester leave protocols, credit transfers, and scholarship paperwork guidance.",
+      icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+      status: "ACTIVE",
     },
   ];
 
-  if (!mounted) return null;
-
   return (
-    <Container className="py-6 sm:py-8 lg:py-10 max-w-7xl">
-      <div className="flex flex-col md:flex-row gap-6 h-[80vh]">
-        {/* Sidebar */}
-        <aside className="w-full md:w-64 flex flex-col gap-4 bg-white/50 backdrop-blur rounded-[2rem] border border-slate-200/80 p-4 shadow-sm">
-          <button
-            onClick={handleNewChat}
-            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-slate-950 text-white text-sm font-semibold hover:bg-slate-800 transition"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 4v16m8-8H4"
-              />
-            </svg>
-            New Chat
-          </button>
-
-          <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-2 mt-2">
-              Recent Chats
+    <div className="min-h-screen py-8 sm:py-10" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+      <Container>
+        <div className="space-y-7">
+          <div className="border-b border-[var(--border-default)] pb-6 space-y-2">
+            <div className="inline-flex items-center gap-2 font-mono text-xs text-[var(--agent-support)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--agent-support)] animate-pulse" />
+              <span>SUPPORT AGENT · 24/7 CAMPUS HANDBOOK & HELPDESK</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl surface-elevated border border-[var(--agent-support)]/40 flex items-center justify-center">
+                <AgentGlyph type="support" size={22} color="var(--agent-support)" />
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[var(--text-primary)]">
+                Academic & Support Agent
+              </h1>
+            </div>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-2xl">
+              Instant answers for faculty directories, classroom coordinates, exam timelines, and student handbooks without bureaucratic delay.
             </p>
-
-            {sessions.length === 0 ? (
-              <p className="text-xs text-slate-400 px-2 italic">
-                No history yet
-              </p>
-            ) : (
-              sessions.map((session) => (
-                <div
-                  key={session.id}
-                  onClick={() => handleSelectSession(session.id)}
-                  className={`group flex items-center justify-between gap-2 p-3 rounded-xl cursor-pointer transition-all ${
-                    sessionId === session.id
-                      ? "bg-sky-50 text-sky-700 border border-sky-100"
-                      : "hover:bg-slate-100 text-slate-600 border border-transparent"
-                  }`}
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <svg
-                      className={`w-4 h-4 flex-shrink-0 ${
-                        sessionId === session.id
-                          ? "text-sky-500"
-                          : "text-slate-400"
-                      }`}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
-                      />
-                    </svg>
-
-                    <span className="text-xs font-medium truncate">
-                      {session.title || "Untitled Chat"}
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={(e) =>
-                      handleDeleteSession(e, session.id)
-                    }
-                    className="opacity-0 group-hover:opacity-100 p-1 hover:text-red-500 transition-opacity"
-                  >
-                    <svg
-                      className="w-3.5 h-3.5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              ))
-            )}
           </div>
-        </aside>
 
-        {/* Main Chat Area */}
-        <main className="flex-1 flex flex-col min-w-0">
-          <section className="flex-1 overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white/90 shadow-[0_18px_60px_rgba(15,23,42,0.08)] backdrop-blur flex flex-col">
-            <ChatBox
-              className="flex-1"
-              sessionId={sessionId}
-              onNewMessage={refreshSessions}
-              agentType="support"
-              title="Support Agent"
-              subtitle="Ask about attendance, examinations, faculty, classrooms, and university support."
-              quickActions={quickActions}
-              emptySubtitle="Ask about attendance, examinations, faculty, classrooms, and university support."
-            />
-          </section>
-        </main>
-      </div>
-    </Container>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {supportCategories.map((cat) => (
+              <div
+                key={cat.title}
+                className="relative overflow-hidden rounded-xl surface border border-[var(--border-default)] p-5 space-y-3 hover:border-[var(--agent-support)]/50 transition-all shadow-xs group"
+              >
+                {/* Subtle paper index card tab */}
+                <div className="flex items-center justify-between">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl surface-elevated border border-[var(--border-default)] text-[var(--agent-support)] group-hover:border-[var(--agent-support)] group-hover:bg-[var(--agent-support)]/10 transition-colors shadow-xs">
+                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={cat.icon} />
+                    </svg>
+                  </div>
+                  <span className="font-mono text-[10px] text-[var(--agent-support)] border border-[var(--agent-support)]/30 bg-[var(--agent-support)]/10 px-2.5 py-0.5 rounded-full font-semibold">
+                    {cat.status}
+                  </span>
+                </div>
+
+                <div className="space-y-1">
+                  <h3 className="text-base font-bold font-display text-[var(--text-primary)] group-hover:text-[var(--agent-support)] transition-colors">
+                    {cat.title}
+                  </h3>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{cat.desc}</p>
+                </div>
+
+                <Link
+                  href="/agents/event/chat"
+                  className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--agent-support)] hover:underline pt-1 font-semibold"
+                >
+                  <span>Query in Chat Terminal</span>
+                  <span>→</span>
+                </Link>
+              </div>
+            ))}
+          </div>
+
+          <div className="relative overflow-hidden rounded-2xl surface border border-[var(--border-default)] p-7 text-center space-y-3.5 shadow-xl">
+            <h3 className="text-lg font-bold font-display text-[var(--text-primary)]">Have a Specific Academic Inquiry?</h3>
+            <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
+              Open the multi-turn chat assistant to query professors, exam timetables, or study cubicles in real-time.
+            </p>
+            <div className="pt-1">
+              <Link
+                href="/agents/event/chat"
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--agent-support)] px-6 py-2.5 text-xs font-bold text-black shadow-md shadow-amber-500/20 hover:brightness-105 active:scale-95 transition"
+              >
+                Open Support Chat Assistant →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </Container>
+    </div>
   );
 }

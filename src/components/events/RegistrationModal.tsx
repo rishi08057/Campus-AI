@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { registerForEvent } from "@/lib/api";
-import { EventRegistrationResponse } from "@/types/event";
 
 interface RegistrationModalProps {
   isOpen: boolean;
@@ -39,7 +38,7 @@ export function RegistrationModal({
       }
     } catch (err) {
       setStatus("error");
-      setMessage("Failed to register. Please try again later.");
+      setMessage("Failed to register. Please verify your student session.");
     }
   };
 
@@ -50,86 +49,88 @@ export function RegistrationModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-        <div className="p-6 sm:p-8">
-          {status === "success" ? (
-            <div className="text-center space-y-4">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                <svg
-                  className="h-8 w-8"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth="2.5"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4.5 12.75l6 6 9-13.5"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-2xl font-bold text-slate-950">Registration Successful!</h3>
-              <p className="text-slate-600">
-                {message || `You have been successfully registered for "${eventTitle}".`}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/75">
+      <div className="w-full max-w-md rounded-2xl surface-elevated border border-[var(--border-default)] p-6 sm:p-7 text-[var(--text-primary)] shadow-2xl">
+        {status === "success" ? (
+          <div className="text-center space-y-4">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--agent-event)]/40 bg-[var(--agent-event)]/10 text-[var(--agent-event)]">
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div className="space-y-1">
+              <span className="font-mono text-xs uppercase tracking-widest text-[var(--agent-event)] font-semibold">
+                REGISTRATION CONFIRMED
+              </span>
+              <h3 className="text-lg font-bold font-display text-[var(--text-primary)]">Entry Pass Granted</h3>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {message || "Your cryptographic entry passport has been generated."}
               </p>
-              <div className="flex flex-col gap-3 pt-2">
-                <Link
-                  href={`/agents/event/tickets/${eventId}`}
-                  className="w-full rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 text-center"
-                >
-                  View My Ticket
-                </Link>
-                <button
-                  onClick={handleClose}
-                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-                >
-                  Close
-                </button>
+            </div>
+            <div className="pt-2 flex flex-col gap-2">
+              <Link
+                href={`/agents/event/tickets/${eventId}`}
+                className="btn-primary w-full py-2.5 text-center text-xs font-semibold"
+              >
+                View Ticket Passport
+              </Link>
+              <button
+                onClick={handleClose}
+                className="btn-secondary w-full py-2 text-center text-xs font-medium"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="space-y-1">
+              <div className="font-mono text-[10px] uppercase tracking-widest text-[var(--agent-event)] font-semibold">
+                RSVP PROTOCOL
+              </div>
+              <h3 className="text-lg font-bold font-display text-[var(--text-primary)]">{eventTitle}</h3>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Confirm your student node RSVP to generate an offline verifiable QR ticket.
+              </p>
+            </div>
+
+            {status === "error" && (
+              <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 font-mono text-xs text-red-700 dark:text-red-400">
+                {message}
+              </div>
+            )}
+
+            <div className="rounded-xl border border-[var(--border-default)] surface p-3.5 font-mono text-xs space-y-1 text-[var(--text-secondary)]">
+              <div className="flex justify-between">
+                <span className="text-[var(--text-muted)]">PASSPORT FORMAT:</span>
+                <span className="text-[var(--agent-event)] font-semibold">SHA-256 ENCRYPTED</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[var(--text-muted)]">OFFLINE ACCESS:</span>
+                <span className="text-[var(--text-primary)]">ENABLED</span>
               </div>
             </div>
-          ) : (
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-2xl font-bold text-slate-950">Confirm Registration</h3>
-                <p className="mt-2 text-slate-600">
-                  Are you sure you want to register for <span className="font-semibold text-slate-900">&quot;{eventTitle}&quot;</span>?
-                </p>
-              </div>
 
-              {status === "error" && (
-                <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700 border border-red-100">
-                  {message}
-                </div>
-              )}
-
-              <div className="flex flex-col sm:flex-row gap-3">
-                <button
-                  onClick={handleClose}
-                  disabled={status === "loading"}
-                  className="flex-1 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleRegister}
-                  disabled={status === "loading"}
-                  className="flex-1 rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50 flex items-center justify-center"
-                >
-                  {status === "loading" ? (
-                    <svg className="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                    </svg>
-                  ) : (
-                    "Confirm"
-                  )}
-                </button>
-              </div>
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={handleClose}
+                disabled={status === "loading"}
+                className="btn-secondary flex-1 py-2 text-xs font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleRegister}
+                disabled={status === "loading"}
+                className="btn-primary flex-1 py-2 text-xs font-semibold disabled:opacity-50"
+              >
+                {status === "loading" ? "Generating Pass..." : "Confirm & RSVP"}
+              </button>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

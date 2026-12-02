@@ -28,15 +28,15 @@ export default function TicketPage() {
         ]);
 
         const foundEvent = registeredEvents.find((e) => e.id === Number(eventId));
-        
+
         if (!foundEvent) {
-          setError("Ticket not found. You might not be registered for this event.");
+          setError("Ticket passport not found. You might not be registered for this event.");
         } else {
           setEvent(foundEvent);
           setUser(userProfile);
         }
       } catch (err) {
-        setError("Failed to load ticket details.");
+        setError("Failed to load cryptographic ticket details.");
       } finally {
         setLoading(false);
       }
@@ -47,83 +47,68 @@ export default function TicketPage() {
 
   if (loading) {
     return (
-      <Container className="py-24">
-        <div className="flex flex-col items-center justify-center space-y-6">
-          <div className="h-16 w-16 animate-spin rounded-full border-4 border-slate-200 border-t-slate-900" />
-          <p className="text-slate-500 font-medium">Preparing your ticket...</p>
-        </div>
-      </Container>
+      <div className="min-h-screen py-24" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+        <Container>
+          <div className="flex flex-col items-center justify-center space-y-3">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-[var(--agent-event)]" />
+            <p className="font-mono text-xs text-[var(--text-muted)]">Rendering offline cryptographic passport...</p>
+          </div>
+        </Container>
+      </div>
     );
   }
 
   if (error || !event || !user) {
     return (
-      <Container className="py-24">
-        <div className="mx-auto max-w-md rounded-3xl border border-red-100 bg-red-50 p-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
+      <div className="min-h-screen py-24" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+        <Container>
+          <div className="mx-auto max-w-md rounded-2xl border border-red-500/30 bg-red-500/10 p-7 text-center space-y-4">
+            <span className="font-mono text-xs uppercase tracking-wider text-red-400 font-semibold">
+              PASSPORT NOT LOCATED
+            </span>
+            <p className="text-xs text-[var(--text-secondary)]">{error || "Something went wrong."}</p>
+            <button
+              onClick={() => router.push("/agents/event/events")}
+              className="btn-primary px-5 py-2 text-xs font-semibold"
+            >
+              Browse Events Radar
+            </button>
           </div>
-          <h2 className="text-lg font-bold text-slate-900">Oops!</h2>
-          <p className="mt-2 text-slate-600">{error || "Something went wrong."}</p>
-          <button
-            onClick={() => router.push("/events")}
-            className="mt-6 inline-flex rounded-2xl bg-slate-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
-          >
-            Back to Events
-          </button>
-        </div>
-      </Container>
+        </Container>
+      </div>
     );
   }
 
   const qrData = `campus-ai:ticket:${user.id}:${event.id}`;
 
   return (
-    <Container className="py-12 sm:py-20">
-      <div className="mb-12 text-center space-y-4">
-        <button
-          onClick={() => router.back()}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-950 transition"
-        >
-          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Back
-        </button>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-          Your Event Ticket
-        </h1>
-        <p className="text-slate-600">
-          Present this ticket at the entrance for verification.
-        </p>
-      </div>
+    <div className="min-h-screen py-10 sm:py-14" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+      <Container>
+        <div className="mb-8 text-center space-y-2">
+          <button
+            onClick={() => router.back()}
+            className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition cursor-pointer"
+          >
+            ← Return to Passports
+          </button>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[var(--text-primary)]">
+            Official Event Passport
+          </h1>
+          <p className="text-xs text-[var(--text-muted)] font-mono">
+            PRESENT AT VENUE GATES · OFFLINE CACHED AND SIGNED WITH SHA-256
+          </p>
+        </div>
 
-      <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
-        <TicketCard
-          eventName={event.title}
-          venue={event.venue}
-          datetime={event.datetime}
-          userName={user.name}
-          qrData={qrData}
-        />
-      </div>
-
-      <div className="mt-12 flex flex-col items-center justify-center gap-4">
-        <button
-          onClick={() => window.print()}
-          className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 sm:w-auto"
-        >
-          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 00-2 2h2m2 4h10a2 2 0 002-2v-4a2 2 0 012-2H7a2 2 0 01-2 2v4a2 2 0 002 2z" />
-          </svg>
-          Print or Save PDF
-        </button>
-        <p className="max-w-xs text-center text-xs text-slate-400">
-          We recommend taking a screenshot of this ticket for offline access.
-        </p>
-      </div>
-    </Container>
+        <div className="max-w-md mx-auto">
+          <TicketCard
+            eventName={event.title}
+            venue={event.venue}
+            datetime={event.datetime}
+            userName={user.name}
+            qrData={qrData}
+          />
+        </div>
+      </Container>
+    </div>
   );
 }

@@ -1,4 +1,6 @@
-import { Navbar } from "@/components/layout/Navbar";
+import { CampusNavbar } from "@/components/campus/CampusNavbar";
+import { CampusFooter } from "@/components/campus/CampusFooter";
+import { ScrollProgressBar } from "@/components/campus/motion";
 
 export default function PublicLayout({
   children,
@@ -6,9 +8,11 @@ export default function PublicLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <>
-      <Navbar />
-      {children}
-    </>
+    <div className="relative min-h-screen flex flex-col" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+      <ScrollProgressBar />
+      <CampusNavbar />
+      <main className="flex-1">{children}</main>
+      <CampusFooter />
+    </div>
   );
 }

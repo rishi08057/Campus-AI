@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { Container } from "@/components/ui/Container";
 import RecommendationCard from "@/components/events/RecommendationCard";
 import type { Recommendation } from "@/types/recommendation";
-import { apiClient, getRecommendations, getRegisteredEvents, getSavedEvents } from "@/lib/api";
+import { getRecommendations, getRegisteredEvents, getSavedEvents } from "@/lib/api";
 import type { Event } from "@/types/event";
+import { SparkyEmptyState } from "@/components/campus/SparkyEmptyState";
 
 type RecommendationsPageState = {
   recommendations: Recommendation[];
@@ -29,10 +30,10 @@ export default function RecommendationsPage() {
       try {
         setState((prev) => ({ ...prev, loading: true, error: null }));
 
-        const token = typeof document !== 'undefined' && document.cookie.includes('token=');
-        
+        const token = typeof document !== "undefined" && document.cookie.includes("token=");
+
         const promises: [Promise<Recommendation[]>, Promise<Event[]>?, Promise<Event[]>?] = [
-          getRecommendations()
+          getRecommendations(),
         ];
 
         if (token) {
@@ -44,8 +45,8 @@ export default function RecommendationsPage() {
 
         setState({
           recommendations: recommendations || [],
-          registeredEventIds: registeredEvents ? registeredEvents.map(e => e.id) : [],
-          savedEventIds: savedEvents ? savedEvents.map(e => e.id) : [],
+          registeredEventIds: registeredEvents ? registeredEvents.map((e) => e.id) : [],
+          savedEventIds: savedEvents ? savedEvents.map((e) => e.id) : [],
           loading: false,
           error: null,
         });
@@ -63,63 +64,69 @@ export default function RecommendationsPage() {
   }, []);
 
   return (
-    <Container className="py-8 sm:py-12">
-      <div className="space-y-8">
-        {/* Header */}
-        <div className="space-y-2">
-          <h1 className="text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">
-            For You
-          </h1>
-          <p className="text-lg text-slate-600">
-            Personalized event recommendations tailored to your interests
-          </p>
-        </div>
-
-        {/* Error State */}
-        {state.error && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
-            <p className="text-sm font-semibold text-red-700">Unable to load recommendations</p>
-            <p className="mt-1 text-sm text-red-600">{state.error}</p>
-          </div>
-        )}
-
-        {/* Loading Skeletons */}
-        {state.loading && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="animate-pulse rounded-3xl border border-slate-200 bg-slate-100 p-6"
-                style={{ height: "400px" }}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Recommendations Grid */}
-        {!state.loading && state.recommendations.length > 0 && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {state.recommendations.map((recommendation) => (
-              <RecommendationCard
-                key={`${recommendation.event.id}-${recommendation.reason}`}
-                recommendation={recommendation}
-                isInitialRegistered={state.registeredEventIds.includes(recommendation.event.id)}
-                isInitialSaved={state.savedEventIds.includes(recommendation.event.id)}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Empty State */}
-        {!state.loading && state.recommendations.length === 0 && !state.error && (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-12 text-center">
-            <p className="text-lg font-semibold text-slate-700">No recommendations yet</p>
-            <p className="mt-2 text-slate-600">
-              Visit the chat to get personalized event recommendations
+    <div className="min-h-screen py-8 text-[var(--text-primary)] sm:py-12" style={{ backgroundColor: "var(--bg-canvas)" }}>
+      <Container>
+        <div className="space-y-7">
+          {/* Header */}
+          <div className="border-b border-[var(--border-default)] pb-6 space-y-2">
+            <div className="inline-flex items-center gap-2 font-mono text-xs text-[var(--agent-event)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--agent-event)] animate-pulse" />
+              <span>NEURAL RECOMMENDATION STREAM // PERSONALIZED TO NODE</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[var(--text-primary)]">
+              Curated Recommendations For You
+            </h1>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+              Semantic interest matching derived from your academic year, department, and past participation.
             </p>
           </div>
-        )}
-      </div>
-    </Container>
+
+          {/* Error State */}
+          {state.error && (
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-5">
+              <p className="font-mono text-xs text-rose-500 font-semibold">RECOMMENDATION_ENGINE_OFFLINE</p>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">{state.error}</p>
+            </div>
+          )}
+
+          {/* Loading Skeletons */}
+          {state.loading && (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="animate-pulse rounded-xl surface border border-[var(--border-default)] p-6 h-72"
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Recommendations Grid */}
+          {!state.loading && state.recommendations.length > 0 && (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {state.recommendations.map((recommendation) => (
+                <RecommendationCard
+                  key={`${recommendation.event.id}-${recommendation.reason}`}
+                  recommendation={recommendation}
+                  isInitialRegistered={state.registeredEventIds.includes(recommendation.event.id)}
+                  isInitialSaved={state.savedEventIds.includes(recommendation.event.id)}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Empty State */}
+          {!state.loading && state.recommendations.length === 0 && !state.error && (
+            <SparkyEmptyState
+              title="No Recommendations Calibrated"
+              description="Inquire with the chat agent to calibrate your personal event interest vectors and unlock tailored recommendations."
+              actionLabel="Calibrate with Event Chat"
+              actionHref="/agents/event/chat"
+              agent="event"
+            />
+          )}
+        </div>
+      </Container>
+    </div>
   );
 }

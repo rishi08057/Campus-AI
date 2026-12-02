@@ -1,32 +1,110 @@
+"use client";
+
 import { Container } from "@/components/ui/Container";
+import Link from "next/link";
+import { AgentGlyph } from "@/components/campus/AgentGlyphs";
 
 export default function PlacementAgentPage() {
-  return (
-    <Container className="py-8 sm:py-12">
-      <div className="space-y-8 h-full flex flex-col">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-            Placement Agent
-          </h1>
-          <p className="mt-2 text-lg text-slate-600">
-            I can help you with resume review, mock interviews, coding practice, and aptitude tests.
-          </p>
-        </div>
+  const placementModules = [
+    {
+      title: "ATS Resume Optimization",
+      desc: "Scores student resumes against tech recruiter keywords and formatting standards.",
+      icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+      status: "EVALUATING",
+    },
+    {
+      title: "Technical Mock Interviewer",
+      desc: "Autonomous multi-turn interviews covering data structures, system design, and algorithms.",
+      icon: "M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4",
+      status: "BENCHMARKING",
+    },
+    {
+      title: "Campus Drive Radar",
+      desc: "Live notifications for incoming engineering and corporate hiring drives with eligibility filters.",
+      icon: "M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
+      status: "SYNCING",
+    },
+    {
+      title: "Aptitude Drill Engine",
+      desc: "Timed quantitative and logical reasoning sprints calibrated to university placement cutoffs.",
+      icon: "M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z",
+      status: "ACTIVE",
+    },
+  ];
 
-        <div className="flex-1 rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-12 flex items-center justify-center min-h-[400px]">
-          <div className="text-center max-w-md">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
-              <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+  return (
+    <div className="min-h-screen py-8 sm:py-10" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+      <Container>
+        <div className="space-y-7">
+          <div className="border-b border-[var(--border-default)] pb-6 space-y-2">
+            <div className="inline-flex items-center gap-2 font-mono text-xs text-[var(--agent-placement)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--agent-placement)] animate-pulse" />
+              <span>PLACEMENT AGENT · RECRUITING RADAR & CAREER PREP</span>
             </div>
-            <h3 className="text-xl font-bold text-slate-900 mb-2">Coming Soon</h3>
-            <p className="text-slate-500">
-              The Placement Agent is currently under development. Check back soon for career preparation features!
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl surface-elevated border border-[var(--agent-placement)]/40 flex items-center justify-center">
+                <AgentGlyph type="placement" size={22} color="var(--agent-placement)" />
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[var(--text-primary)]">
+                Career & Placement Agent
+              </h1>
+            </div>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-2xl">
+              Autonomous preparation for technical campus hiring drives, algorithmic mock loops, and resume ATS auditing.
             </p>
           </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {placementModules.map((item) => (
+              <div
+                key={item.title}
+                className="relative overflow-hidden rounded-xl surface border border-[var(--border-default)] p-5 space-y-3 hover:border-[var(--agent-placement)]/50 transition-all shadow-xs group"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl surface-elevated border border-[var(--border-default)] text-[var(--agent-placement)] group-hover:border-[var(--agent-placement)] group-hover:bg-[var(--agent-placement)]/10 transition-colors shadow-xs">
+                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={item.icon} />
+                    </svg>
+                  </div>
+                  <span className="font-mono text-[10px] text-[var(--agent-placement)] border border-[var(--agent-placement)]/30 bg-[var(--agent-placement)]/10 px-2.5 py-0.5 rounded-full font-semibold">
+                    {item.status}
+                  </span>
+                </div>
+
+                <div className="space-y-1">
+                  <h3 className="text-base font-bold font-display text-[var(--text-primary)] group-hover:text-[var(--agent-placement)] transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{item.desc}</p>
+                </div>
+
+                <Link
+                  href="/agents/event/chat"
+                  className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--agent-placement)] hover:underline pt-1 font-semibold"
+                >
+                  <span>Request Mock Drill in Chat</span>
+                  <span>→</span>
+                </Link>
+              </div>
+            ))}
+          </div>
+
+          <div className="relative overflow-hidden rounded-2xl surface border border-[var(--border-default)] p-7 text-center space-y-3.5 shadow-xl">
+            <h3 className="text-lg font-bold font-display text-[var(--text-primary)]">Continuous Interview Simulation</h3>
+            <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
+              Test sample coding drills, algorithmic loops, and system design prompts via the agent chat terminal.
+            </p>
+            <div className="pt-1">
+              <Link
+                href="/agents/event/chat"
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--agent-placement)] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-500/20 hover:brightness-105 active:scale-95 transition"
+              >
+                Start Placement Chat Session →
+              </Link>
+            </div>
+          </div>
         </div>
-      </div>
-    </Container>
+      </Container>
+    </div>
   );
 }

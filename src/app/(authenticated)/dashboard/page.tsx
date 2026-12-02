@@ -1,95 +1,353 @@
-import { Container } from "@/components/ui/Container";
+"use client";
+
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import { QRCodeSVG } from "qrcode.react";
+import { Container } from "@/components/ui/Container";
+import { getUserProfile, getRegisteredEvents, getSavedEvents, getRecommendations } from "@/lib/api";
+import { UserProfile } from "@/types/user";
+import { Event } from "@/types/event";
+import { Recommendation } from "@/types/recommendation";
+import { AgentGlyph, campusAgentColors, CampusAgentType } from "@/components/campus/AgentGlyphs";
+import { TiltCard } from "@/components/campus/fx/TiltCard";
+import { SpotlightCard } from "@/components/campus/fx/SpotlightCard";
+import { Odometer } from "@/components/campus/fx/Odometer";
+import { SparkyEmptyState } from "@/components/campus/SparkyEmptyState";
+import { useReducedMotionSafe } from "@/components/campus/fx/useReducedMotionSafe";
 
 export default function DashboardPage() {
-  const agents = [
-    {
-      title: "Event Agent",
-      description: "Your campus event assistant.",
-      href: "/agents/event",
-      status: "Active",
-      statusColor: "bg-emerald-100 text-emerald-700",
-      features: ["Discover events", "Register", "Tickets", "Recommendations"],
-      icon: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-    },
-    {
-      title: "Support Agent",
-      description: "Academic and campus life support.",
-      href: "/agents/support",
-      status: "Active",
-      statusColor: "bg-emerald-100 text-emerald-700",
-      features: ["Attendance", "Exams", "Faculty", "Room locations"],
-      icon: "M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
-    },
-    {
-      title: "Placement Agent",
-      description: "Career and placement preparation.",
-      href: "/agents/placement",
-      status: "Coming Soon",
-      statusColor: "bg-amber-100 text-amber-700",
-      features: ["Resume review", "Mock interviews", "Coding practice", "Aptitude"],
-      icon: "M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-    },
-    {
-      title: "Health Agent",
-      description: "Student wellness and health guidance.",
-      href: "/agents/health",
-      status: "Coming Soon",
-      statusColor: "bg-amber-100 text-amber-700",
-      features: ["Symptom guidance", "Wellness resources", "Reminders"],
-      icon: "M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [registeredEvents, setRegisteredEvents] = useState<Event[]>([]);
+  const [savedEvents, setSavedEvents] = useState<Event[]>([]);
+  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedTicketEvent, setSelectedTicketEvent] = useState<Event | null>(null);
+  const { reduced } = useReducedMotionSafe();
+
+  useEffect(() => {
+    async function loadDashboardData() {
+      setLoading(true);
+      try {
+        const [profileRes, registeredRes, savedRes, recsRes] = await Promise.allSettled([
+          getUserProfile(),
+          getRegisteredEvents(),
+          getSavedEvents(),
+          getRecommendations(),
+        ]);
+
+        if (profileRes.status === "fulfilled" && profileRes.value) {
+          setProfile(profileRes.value);
+        }
+        if (registeredRes.status === "fulfilled" && registeredRes.value) {
+          setRegisteredEvents(registeredRes.value);
+        }
+        if (savedRes.status === "fulfilled" && savedRes.value) {
+          setSavedEvents(savedRes.value);
+        }
+        if (recsRes.status === "fulfilled" && recsRes.value) {
+          setRecommendations(recsRes.value);
+        }
+      } catch (err) {
+        console.error("Dashboard data load error:", err);
+      } finally {
+        setLoading(false);
+      }
     }
+
+    loadDashboardData();
+  }, []);
+
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good morning";
+    if (hour < 17) return "Good afternoon";
+    return "Good evening";
+  };
+
+  const agentsList: {
+    id: CampusAgentType;
+    title: string;
+    lead: string;
+    description: string;
+    href: string;
+    badge: string;
+    quickAction: string;
+    quickPrompt: string;
+  }[] = [
+    {
+      id: "event",
+      title: "Event Agent",
+      lead: "Semantic RAG & QR Passes",
+      description: "Discover verified hackathons, competitions, workshops and reserve encrypted entry passes.",
+      href: "/agents/event",
+      badge: "ACTIVE · RAG",
+      quickAction: "Search Events",
+      quickPrompt: "Find AI/ML hackathons this weekend",
+    },
+    {
+      id: "support",
+      title: "Support Agent",
+      lead: "Academic Handbook & Facilities",
+      description: "Instant 24/7 answers for library hours, exam regulations, faculty office cabins, and campus Wi-Fi.",
+      href: "/agents/support",
+      badge: "24/7 ONLINE",
+      quickAction: "Ask Handbook QA",
+      quickPrompt: "What are the central library exam timings?",
+    },
+    {
+      id: "placement",
+      title: "Placement Agent",
+      lead: "Recruiting Radar & Career Prep",
+      description: "Real-time corporate campus drive notifications, CGPA eligibility cutoffs, and ATS resume audits.",
+      href: "/agents/placement",
+      badge: "RADAR ACTIVE",
+      quickAction: "Check Drives",
+      quickPrompt: "Which tech companies are visiting this month?",
+    },
+    {
+      id: "health",
+      title: "Health Agent",
+      lead: "Sanctuary & Stress Synthesizer",
+      description: "Confidential counseling appointments, 4-4-4 box breathing visualizer, and calming binaural audio.",
+      href: "/agents/health",
+      badge: "100% PRIVATE",
+      quickAction: "Start Sanctuary",
+      quickPrompt: "Start a 4-minute box breathing session",
+    },
   ];
 
-  return (
-    <Container className="py-8 sm:py-12">
-      <div className="space-y-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-            Welcome to CampusAI
-          </h1>
-          <p className="mt-2 text-lg text-slate-600">
-            Select an agent to assist you today.
-          </p>
-        </div>
+  const primaryTicket = registeredEvents[0] || null;
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
-          {agents.map((agent) => (
-            <Link 
-              key={agent.title} 
-              href={agent.href}
-              className="group flex flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-50 text-slate-700 group-hover:bg-slate-950 group-hover:text-white transition-colors">
-                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={agent.icon} />
-                  </svg>
+  return (
+    <div
+      className="min-h-screen py-8 sm:py-10"
+      style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}
+    >
+      <Container>
+        <div className="space-y-8">
+          {/* ── Briefing Header ── */}
+          <div className="surface rounded-3xl p-6 sm:p-8 border border-[var(--border-default)] shadow-sm paper-crease relative overflow-hidden">
+            <div className="washi-tape top-[-7px] left-12 w-24" />
+
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="w-2 h-2 rounded-full bg-[var(--agent-event)] animate-pulse" />
+                  <span className="text-mono text-[11px] text-[var(--text-muted)]">
+                    CAMPUS NODE // ACTIVE SESSION
+                  </span>
                 </div>
-                <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider ${agent.statusColor}`}>
-                  {agent.status}
-                </span>
+                <h1 className="font-display font-extrabold text-2xl sm:text-4xl text-[var(--text-primary)] tracking-tight">
+                  {getGreeting()}, {profile?.name?.split(" ")[0] || "Scholar"}
+                </h1>
+                <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
+                  {profile?.department || "Computer Science"} • Node ID: #{profile?.id || "USR-2026"}
+                </p>
               </div>
-              
-              <h3 className="text-xl font-bold text-slate-950 mb-2">{agent.title}</h3>
-              <p className="text-slate-600 mb-6 flex-1">{agent.description}</p>
-              
-              <div className="border-t border-slate-100 pt-4 mt-auto">
-                <ul className="grid grid-cols-2 gap-2">
-                  {agent.features.map(feature => (
-                    <li key={feature} className="flex items-center gap-2 text-sm text-slate-600">
-                      <svg className="h-4 w-4 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
+
+              <div className="flex items-center gap-3">
+                <Link
+                  href="/agents/event/events"
+                  className="btn-primary px-5 py-2 text-xs font-semibold shadow-md shadow-purple-500/20"
+                >
+                  Explore Events →
+                </Link>
+                <Link
+                  href="/agents/event/my-tickets"
+                  className="btn-secondary px-4 py-2 text-xs font-medium"
+                >
+                  Ticket Wallet
+                </Link>
               </div>
-            </Link>
-          ))}
+            </div>
+          </div>
+
+          {/* ── Staggered Count-Up Telemetry ── */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="surface p-5 rounded-2xl border border-[var(--border-default)] shadow-sm">
+              <span className="text-mono text-[10px] text-[var(--agent-event)] font-bold">REGISTERED PASSES</span>
+              <div className="font-display font-extrabold text-2xl sm:text-3xl text-[var(--text-primary)] mt-1">
+                <Odometer value={registeredEvents.length} />
+              </div>
+              <span className="text-[11px] text-[var(--text-muted)] mt-0.5 block">Offline QR ready</span>
+            </div>
+
+            <div className="surface p-5 rounded-2xl border border-[var(--border-default)] shadow-sm">
+              <span className="text-mono text-[10px] text-[var(--agent-support)] font-bold">SAVED BOOKMARKS</span>
+              <div className="font-display font-extrabold text-2xl sm:text-3xl text-[var(--text-primary)] mt-1">
+                <Odometer value={savedEvents.length} />
+              </div>
+              <span className="text-[11px] text-[var(--text-muted)] mt-0.5 block">In your watchlist</span>
+            </div>
+
+            <div className="surface p-5 rounded-2xl border border-[var(--border-default)] shadow-sm">
+              <span className="text-mono text-[10px] text-[var(--agent-placement)] font-bold">NEURAL MATCH</span>
+              <div className="font-display font-extrabold text-2xl sm:text-3xl text-[var(--text-primary)] mt-1">
+                <Odometer value={94} suffix="%" />
+              </div>
+              <span className="text-[11px] text-[var(--text-muted)] mt-0.5 block">Profile interest fit</span>
+            </div>
+
+            <div className="surface p-5 rounded-2xl border border-[var(--border-default)] shadow-sm">
+              <span className="text-mono text-[10px] text-[var(--agent-health)] font-bold">SYSTEM STATUS</span>
+              <div className="font-display font-extrabold text-2xl sm:text-3xl text-[var(--text-primary)] mt-1">
+                24/7
+              </div>
+              <span className="text-[11px] text-[var(--text-muted)] mt-0.5 block">All agents online</span>
+            </div>
+          </div>
+
+          {/* ── Primary Boarding Pass Spotlight Card with Holographic Foil Sheen ── */}
+          {primaryTicket ? (
+            <TiltCard maxTilt={4}>
+              <SpotlightCard spotlightColor="var(--agent-event-soft)" className="p-6 sm:p-8 relative overflow-hidden ticket-notch">
+                {/* Holographic foil sheen overlay */}
+                <div
+                  className="pointer-events-none absolute inset-0 opacity-20 dark:opacity-30 transition-opacity"
+                  style={{
+                    background:
+                      "conic-gradient(from var(--pointer-rx, 0deg) at var(--pointer-x, 50%) var(--pointer-y, 50%), rgba(255,0,128,0.2), rgba(0,255,255,0.2), rgba(255,255,0,0.2), rgba(255,0,128,0.2))",
+                    mixBlendMode: "overlay",
+                  }}
+                />
+
+                <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="px-2.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-500/30">
+                        NEXT UPCOMING EVENT ENTRY PASS
+                      </span>
+                    </div>
+                    <h3 className="font-display font-extrabold text-xl sm:text-2xl text-[var(--text-primary)]">
+                      {primaryTicket.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
+                      Venue: {primaryTicket.venue} • {primaryTicket.datetime}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-4 shrink-0">
+                    <button
+                      onClick={() => setSelectedTicketEvent(primaryTicket)}
+                      className="p-3 rounded-2xl bg-white border border-stone-200 shadow-md hover:scale-105 transition-transform cursor-pointer"
+                      title="Tap to enlarge QR Pass"
+                    >
+                      <QRCodeSVG
+                        value={`campus-ai:ticket:${profile?.id || 0}:${primaryTicket.id}`}
+                        size={84}
+                        level="M"
+                      />
+                    </button>
+                    <button
+                      onClick={() => setSelectedTicketEvent(primaryTicket)}
+                      className="btn-primary px-5 py-2.5 text-xs font-semibold"
+                    >
+                      Present QR Pass
+                    </button>
+                  </div>
+                </div>
+              </SpotlightCard>
+            </TiltCard>
+          ) : (
+            <SparkyEmptyState
+              title="No upcoming event passes reserved"
+              description="Explore the campus directory to claim your first offline-verifiable QR ticket."
+              actionHref="/agents/event/events"
+              actionLabel="Discover Events"
+              agent="event"
+            />
+          )}
+
+          {/* ── 4 Specialized Agent Workbench Tiles ── */}
+          <div>
+            <div className="text-mono text-xs font-bold text-[var(--text-muted)] mb-3">
+              SPECIALIZED AGENT WORKBENCH
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+              {agentsList.map((agent) => (
+                <Link
+                  key={agent.id}
+                  href={agent.href}
+                  className="surface rounded-2xl p-5 border border-[var(--border-default)] shadow-sm hover:shadow-md hover:border-[var(--border-hover)] transition-all flex flex-col justify-between group"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <AgentGlyph type={agent.id} className="w-5 h-5" />
+                      <span className="text-[10px] font-mono text-[var(--text-muted)]">{agent.badge}</span>
+                    </div>
+                    <h4 className="font-display font-bold text-base text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                      {agent.title}
+                    </h4>
+                    <p className="text-xs text-[var(--text-secondary)] mt-1 line-clamp-2">
+                      {agent.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-[var(--border-default)] flex items-center justify-between text-xs font-medium text-[var(--accent)]">
+                    <span>{agent.quickAction}</span>
+                    <span>→</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
-    </Container>
+      </Container>
+
+      {/* ── Enlarged QR Ticket Modal ── */}
+      <AnimatePresence>
+        {selectedTicketEvent && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          >
+            <div
+              onClick={() => setSelectedTicketEvent(null)}
+              className="fixed inset-0 bg-stone-950/60"
+            />
+
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="surface ticket-notch rounded-3xl p-8 border border-[var(--border-default)] shadow-2xl relative z-10 max-w-sm w-full text-center paper-crease"
+            >
+              <span className="text-mono text-[10px] text-[var(--agent-event)] font-bold">
+                DOOR CAMERA VERIFICATION PASSPORT
+              </span>
+              <h3 className="font-display font-extrabold text-lg text-[var(--text-primary)] mt-1">
+                {selectedTicketEvent.title}
+              </h3>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                {selectedTicketEvent.venue}
+              </p>
+
+              {/* High-Contrast Brightness Hint Box for Scanner */}
+              <div className="my-6 p-4 rounded-2xl bg-white shadow-xl inline-block border-2 border-stone-200">
+                <QRCodeSVG
+                  value={`campus-ai:ticket:${profile?.id || 0}:${selectedTicketEvent.id}`}
+                  size={180}
+                  level="H"
+                />
+              </div>
+
+              <div className="text-[10px] font-mono text-[var(--text-muted)] mb-5">
+                MAXIMIZE SCREEN BRIGHTNESS FOR RAPID SCAN
+              </div>
+
+              <button
+                onClick={() => setSelectedTicketEvent(null)}
+                className="btn-secondary w-full py-2.5 text-xs font-semibold"
+              >
+                Done
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

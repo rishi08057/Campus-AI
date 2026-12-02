@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { StatCard } from "@/components/admin/StatCard";
 import { getAdminStats, AdminStats } from "@/lib/api";
@@ -16,7 +17,7 @@ export default function AdminDashboardPage() {
         setLoading(true);
         const data = await getAdminStats();
         setStats(data);
-      } catch (err) {
+      } catch {
         setError("Failed to load dashboard statistics.");
       } finally {
         setLoading(false);
@@ -28,89 +29,133 @@ export default function AdminDashboardPage() {
 
   if (loading) {
     return (
-      <Container className="py-12">
-        <div className="animate-pulse space-y-12">
-          <div className="h-12 w-64 bg-slate-100 rounded-2xl" />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-48 bg-slate-100 rounded-[2.5rem]" />
-            ))}
+      <div className="min-h-dvh py-12" style={{ backgroundColor: "var(--bg-canvas)" }}>
+        <Container size="wide">
+          <div className="animate-pulse space-y-8">
+            <div className="h-10 w-64 surface-elevated rounded-xl" />
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-40 surface rounded-2xl border border-[var(--border-default)]" />
+              ))}
+            </div>
           </div>
-          <div className="h-[400px] bg-slate-100 rounded-[2.5rem]" />
-        </div>
-      </Container>
+        </Container>
+      </div>
     );
   }
 
   if (error || !stats) {
     return (
-      <Container className="py-24">
-        <div className="rounded-[2.5rem] border border-red-100 bg-red-50 p-12 text-center">
-          <p className="text-lg font-bold text-red-700">{error || "Something went wrong."}</p>
-        </div>
-      </Container>
+      <div className="min-h-dvh py-24" style={{ backgroundColor: "var(--bg-canvas)" }}>
+        <Container size="wide">
+          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-8 sm:p-12 text-center max-w-xl mx-auto space-y-4">
+            <p className="font-mono text-xs uppercase tracking-widest text-rose-700 dark:text-rose-300">
+              ADMIN TELEMETRY ERROR
+            </p>
+            <p className="text-lg font-bold text-rose-800 dark:text-rose-200">
+              {error || "Something went wrong loading admin telemetry."}
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="min-h-[44px] inline-flex items-center justify-center rounded-full border border-[var(--border-default)] surface-elevated px-5 py-2 font-mono text-xs text-[var(--text-primary)] hover:border-[var(--border-hover)] cursor-pointer"
+            >
+              Retry Connection
+            </button>
+          </div>
+        </Container>
+      </div>
     );
   }
 
   return (
-    <Container className="py-8 sm:py-12">
-      <div className="space-y-12">
-        {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-              Admin Dashboard
-            </h1>
-            <p className="text-slate-600">Overview of campus event activity and performance.</p>
-          </div>
-          <button
-            onClick={() => window.print()}
-            className="inline-flex h-11 items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-          >
-            Export Report
-          </button>
-        </div>
+    <div className="min-h-dvh overflow-x-clip py-8 sm:py-12" style={{ backgroundColor: "var(--bg-canvas)" }}>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[var(--bg-surface)] focus:text-[var(--text-primary)] focus:border focus:border-[var(--border-default)] focus:shadow-lg focus:text-xs focus:font-mono"
+      >
+        Skip to content
+      </a>
+      <main id="main" tabIndex={-1} className="outline-none">
+        <Container size="wide">
+          <div className="space-y-10">
+            {/* Header */}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1 min-w-0">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full surface-glass border border-[var(--border-default)] font-mono text-xs text-[var(--text-secondary)] mb-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--agent-event)] animate-pulse" />
+                  <span>ADMIN OVERVIEW // LIVE ANALYTICS</span>
+                </div>
+                <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+                  Admin Telemetry Hub
+                </h1>
+                <p className="text-sm text-[var(--text-secondary)] max-w-xl">
+                  Live overview of campus events, student registrations, checked-in attendees, and top-performing sessions.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  href="/dashboard"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border-default)] surface-elevated px-4 py-2 text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition"
+                >
+                  ← Back to Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl accent-gradient px-5 py-2 text-xs font-semibold text-white shadow-md shadow-violet-500/20 hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+                >
+                  Export Report
+                </button>
+              </div>
+            </div>
 
-        {/* Stats Grid */}
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard
-            title="Total Events"
-            value={stats.total_events}
-            icon={
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            }
-          />
-          <StatCard
-            title="Total Registrations"
-            value={stats.total_registrations}
-            icon={
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            }
-          />
-          <StatCard
-            title="Total Attendees"
-            value={stats.total_attendees}
-            icon={
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-            }
-          />
-          <StatCard
-            title="Most Popular Event"
-            value={stats.most_popular_event || "N/A"}
-            icon={
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-              </svg>
-            }
-          />
-        </div>
-      </div>
-    </Container>
+            {/* Stats Grid */}
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              <StatCard
+                title="Total Events"
+                value={stats.total_events}
+                icon={
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                }
+                description="Published campus sessions"
+              />
+              <StatCard
+                title="Total Registrations"
+                value={stats.total_registrations}
+                icon={
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                }
+                description="Issued student event passes"
+              />
+              <StatCard
+                title="Total Attendees"
+                value={stats.total_attendees}
+                icon={
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                }
+                description="Verified gate check-ins"
+              />
+              <StatCard
+                title="Most Popular Event"
+                value={stats.most_popular_event || "N/A"}
+                icon={
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                  </svg>
+                }
+                description="Highest registration volume"
+              />
+            </div>
+          </div>
+        </Container>
+      </main>
+    </div>
   );
 }

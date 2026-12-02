@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { RegistrationModal } from "./RegistrationModal";
 import { saveEvent } from "@/lib/api";
+import { SPRING_BOUNCE } from "@/lib/motion";
+import { useToast } from "@/components/ui/Toast";
 import { formatDateTime } from "@/utils/formatDate";
 
 export type EventCardProps = {
@@ -13,8 +16,8 @@ export type EventCardProps = {
   venue: string;
   category: string;
   event_datetime: string;
-  isInitialSaved: boolean;
-  isInitialRegistered: boolean;
+  isInitialSaved?: boolean;
+  isInitialRegistered?: boolean;
   className?: string;
 };
 
@@ -35,6 +38,7 @@ export function EventCard({
   const [isSaved, setIsSaved] = useState(isInitialSaved);
   const [isSaving, setIsSaving] = useState(false);
   const [isRegistered, setIsRegistered] = useState(isInitialRegistered);
+  const { toast } = useToast();
 
   const handleSave = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -45,9 +49,28 @@ export function EventCard({
       const response = await saveEvent({ eventId: id });
       if (response.success) {
         setIsSaved(response.saved);
+        toast({
+          title: response.saved ? "Saved to bookmarks" : "Removed from bookmarks",
+          description: title,
+          variant: "success",
+          agent: "event",
+        });
+      } else {
+        toast({
+          title: "Bookmark update failed",
+          description: response.message || "Could not save your preference.",
+          variant: "error",
+          agent: "event",
+        });
       }
     } catch (err) {
       console.error("Failed to save event:", err);
+      toast({
+        title: "Bookmark update failed",
+        description: "Unable to reach the server. Please try again.",
+        variant: "error",
+        agent: "event",
+      });
     } finally {
       setIsSaving(false);
     }
@@ -61,95 +84,109 @@ export function EventCard({
   return (
     <>
       <article
-        className={`group flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_24px_70px_rgba(15,23,42,0.12)] sm:p-6 ${className}`.trim()}
+        className={`group flex h-full flex-col justify-between rounded-2xl surface border border-[var(--border-default)] p-5 sm:p-6 transition-all duration-200 hover:border-[var(--border-hover)] hover:shadow-lg paper-crease relative overflow-hidden select-none ${className}`.trim()}
       >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-sky-700">
-            {category}
-          </span>
-          <div className="flex items-center gap-2">
-            <button
+        <div>
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+            <span className="inline-flex rounded-md border border-[var(--agent-event)]/30 bg-[var(--agent-event)]/10 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--agent-event)]">
+              {category}
+            </span>
+
+            {/* Bookmark Toggle with Spring Ribbon Drop Bounce */}
+            <motion.button
+              type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
-                isSaved 
-                  ? "bg-amber-100 text-amber-600 hover:bg-amber-200" 
-                  : "bg-slate-100 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
+              animate={{ y: isSaved ? [0, 4, 0] : 0 }}
+              transition={SPRING_BOUNCE}
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+                isSaved
+                  ? "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-400 shadow-sm"
+                  : "border-[var(--border-default)] surface-elevated text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
               }`}
-              title={isSaved ? "Unsave event" : "Save event"}
+              title={isSaved ? "Unsave event" : "Save bookmark"}
+              aria-label={isSaved ? "Remove bookmark" : "Save bookmark"}
+              aria-pressed={isSaved}
             >
-              <svg 
-                className={`h-5 w-5 ${isSaving ? 'animate-pulse' : ''}`} 
-                fill={isSaved ? "currentColor" : "none"} 
-                viewBox="0 0 24 24" 
+              <svg
+                className={`h-4 w-4 ${isSaving ? "animate-pulse" : ""}`}
+                fill={isSaved ? "currentColor" : "none"}
+                viewBox="0 0 24 24"
                 stroke="currentColor"
               >
-                <path 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round" 
-                  strokeWidth={2} 
-                  d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" 
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
                 />
               </svg>
-            </button>
-            <time className="text-sm font-medium text-slate-500" dateTime={event_datetime}>
-              {formatDateTime(event_datetime)}
-            </time>
+            </motion.button>
           </div>
+
+          <h3 className="font-display font-extrabold text-base sm:text-lg text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-2">
+            {title}
+          </h3>
+
+          <p className="mt-2 text-xs sm:text-sm text-[var(--text-secondary)] line-clamp-3 leading-relaxed">
+            {description}
+          </p>
         </div>
 
-        <div className="mt-5 flex flex-1 flex-col gap-4">
-          <div className="space-y-2">
-            <h3 className="text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">
-              {title}
-            </h3>
-            <p className="text-sm leading-6 text-slate-600 sm:text-base">{description}</p>
-          </div>
-
-          <div className="grid gap-3 border-t border-slate-100 pt-4 text-sm text-slate-600 sm:grid-cols-2">
-            <div>
-              <span className="block text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                Venue
+        <div className="mt-6 space-y-4 pt-4 border-t border-[var(--border-default)]">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 text-[11px] font-mono">
+            <div className="min-w-0">
+              <span className="text-[var(--text-muted)] block">VENUE</span>
+              <span className="font-semibold text-[var(--text-primary)] truncate block mt-0.5">
+                {venue}
               </span>
-              <p className="mt-1 font-medium text-slate-800">{venue}</p>
             </div>
-            <div>
-              <span className="block text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                Date & Time
-              </span>
-              <p className="mt-1 font-medium text-slate-800">{formatDateTime(event_datetime)}</p>
+            <div className="min-w-0">
+              <span className="text-[var(--text-muted)] block">DATE & TIME</span>
+              <time
+                dateTime={event_datetime}
+                className="font-semibold text-[var(--text-primary)] truncate block mt-0.5"
+              >
+                {formatDateTime(event_datetime)}
+              </time>
             </div>
           </div>
-        </div>
 
-        <div className="mt-6">
-          {isRegistered ? (
-            <Link
-              href={`/agents/event/tickets/${id}`}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-100 px-4 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-200 sm:w-auto sm:px-5"
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-              </svg>
-              View Ticket
-            </Link>
-          ) : (
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="inline-flex w-full items-center justify-center rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-950 focus:ring-offset-2 sm:w-auto sm:px-5"
-            >
-              Register
-            </button>
-          )}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            {isRegistered ? (
+              <span className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-mono text-xs font-bold border border-emerald-500/30">
+                <span>✓</span>
+                <span>RSVP Confirmed</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(true)}
+                className="btn-primary min-h-[44px] inline-flex items-center justify-center px-4 py-2 text-xs font-semibold shadow-sm"
+              >
+                RSVP Entry Pass →
+              </button>
+            )}
+
+            {isRegistered && (
+              <Link
+                href={`/agents/event/tickets/${id}`}
+                className="min-h-[44px] px-2 inline-flex items-center text-xs font-mono text-[var(--agent-event)] hover:underline font-semibold transition-colors"
+              >
+                View Ticket →
+              </Link>
+            )}
+          </div>
         </div>
       </article>
 
+      {/* RSVP Modal */}
       <RegistrationModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onSuccess={handleRegistrationSuccess}
         eventId={id}
         eventTitle={title}
+        onSuccess={handleRegistrationSuccess}
       />
     </>
   );

@@ -6,34 +6,51 @@ import { getRegisteredEvents, getSavedEvents } from "@/lib/api";
 import { Event } from "@/types/event";
 import { EventCard } from "@/components/events/EventCard";
 import { SearchBar } from "@/components/events/SearchBar";
+import { SparkyEmptyState } from "@/components/campus/SparkyEmptyState";
 
 export default function MyEventsPage() {
   const [registeredEvents, setRegisteredEvents] = useState<Event[]>([]);
   const [savedEvents, setSavedEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<"registered" | "saved">("registered");
 
+  const handleRetry = () => {
+    setError(null);
+    setLoading(true);
+    setReloadTick((prev) => prev + 1);
+  };
+
   useEffect(() => {
-    async function fetchData() {
+    let active = true;
+
+    async function fetchMyEvents() {
       try {
-        setLoading(true);
         const [registeredData, savedData] = await Promise.all([
           getRegisteredEvents(),
           getSavedEvents(),
         ]);
+        if (!active) return;
         setRegisteredEvents(registeredData);
         setSavedEvents(savedData);
-      } catch (err) {
-        setError("Failed to load your events.");
+      } catch {
+        if (active) {
+          setError("Failed to load your campus events. Please verify your session and retry.");
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
-    fetchData();
-  }, []);
+    void fetchMyEvents();
+    return () => {
+      active = false;
+    };
+  }, [reloadTick]);
 
   const filteredEvents = useMemo(() => {
     const events = activeTab === "registered" ? registeredEvents : savedEvents;
@@ -51,105 +68,140 @@ export default function MyEventsPage() {
 
   if (loading) {
     return (
-      <Container className="py-12">
-        <div className="animate-pulse space-y-8">
-          <div className="h-10 w-48 bg-slate-100 rounded-lg" />
-          <div className="h-12 w-full bg-slate-100 rounded-2xl" />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-80 bg-slate-100 rounded-3xl" />
-            ))}
+      <div className="min-h-dvh py-12" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+        <Container>
+          <div className="animate-pulse space-y-7">
+            <div className="h-9 w-48 rounded-lg surface" />
+            <div className="h-11 w-full rounded-xl surface" />
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-72 rounded-xl surface border border-[var(--border-default)]" />
+              ))}
+            </div>
           </div>
-        </div>
-      </Container>
+        </Container>
+      </div>
     );
   }
 
   return (
-    <Container className="py-8 sm:py-12">
-      <div className="space-y-8">
-        {/* Header */}
-        <div className="space-y-4">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">My Events</h1>
-          <p className="text-slate-600">Manage the events you're attending and those you've saved for later.</p>
-        </div>
-
-        {/* Search and Tabs */}
-        <div className="space-y-6">
-          <SearchBar 
-            value={search} 
-            onChange={setSearch} 
-            placeholder="Search your events..." 
-          />
-
-          <div className="flex border-b border-slate-200">
-            <button
-              onClick={() => setActiveTab("registered")}
-              className={`pb-4 px-6 text-sm font-semibold transition-colors relative ${
-                activeTab === "registered" 
-                  ? "text-sky-600" 
-                  : "text-slate-500 hover:text-slate-700"
-              }`}
-            >
-              Registered ({registeredEvents.length})
-              {activeTab === "registered" && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-sky-600" />
-              )}
-            </button>
-            <button
-              onClick={() => setActiveTab("saved")}
-              className={`pb-4 px-6 text-sm font-semibold transition-colors relative ${
-                activeTab === "saved" 
-                  ? "text-sky-600" 
-                  : "text-slate-500 hover:text-slate-700"
-              }`}
-            >
-              Saved ({savedEvents.length})
-              {activeTab === "saved" && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-sky-600" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {error && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-700">
-            {error}
-          </div>
-        )}
-
-        {/* Content */}
-        {filteredEvents.length > 0 ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredEvents.map((event) => (
-              <EventCard 
-                key={event.id} 
-                {...event} 
-                isInitialSaved={savedEvents.some(s => s.id === event.id)} 
-                isInitialRegistered={registeredEvents.some(r => r.id === event.id)}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50/50 p-12 text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
+    <div className="min-h-dvh py-8 sm:py-12" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+      <Container>
+        <div className="space-y-7">
+          {/* Header */}
+          <div className="space-y-2 border-b border-[var(--border-default)] pb-6">
+            <div className="inline-flex items-center gap-2 font-mono text-xs text-[var(--agent-event)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--agent-event)] animate-pulse" />
+              <span>NODE PASSPORT PORTFOLIO</span>
             </div>
-            <p className="text-lg font-semibold text-slate-900">
-              {search ? "No events match your search" : `No ${activeTab} events yet`}
-            </p>
-            <p className="mt-1 text-slate-500">
-              {search 
-                ? "Try a different search term." 
-                : activeTab === "registered" 
-                  ? "Browse events and sign up to see them here." 
-                  : "Save events you're interested in to find them easily later."}
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold tracking-tight text-[var(--text-primary)]">
+              My Campus Events
+            </h1>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+              Manage sessions you are attending and bookmarks saved for future coordination.
             </p>
           </div>
-        )}
-      </div>
-    </Container>
+
+          {/* Search and Tabs */}
+          <div className="space-y-5">
+            <SearchBar
+              value={search}
+              onChange={setSearch}
+              placeholder="Search your events by title, venue, or category..."
+            />
+
+            <div className="flex flex-wrap sm:flex-nowrap border-b border-[var(--border-default)] font-mono text-xs gap-1" role="tablist" aria-label="My campus events filter">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "registered"}
+                onClick={() => setActiveTab("registered")}
+                className={`min-h-[44px] py-2.5 px-4 sm:px-5 font-semibold transition-colors relative cursor-pointer ${
+                  activeTab === "registered"
+                    ? "text-[var(--agent-event)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                Registered Passes ({registeredEvents.length})
+                {activeTab === "registered" && (
+                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--agent-event)]" />
+                )}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "saved"}
+                onClick={() => setActiveTab("saved")}
+                className={`min-h-[44px] py-2.5 px-4 sm:px-5 font-semibold transition-colors relative cursor-pointer ${
+                  activeTab === "saved"
+                    ? "text-[var(--agent-placement)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                Saved Bookmarks ({savedEvents.length})
+                {activeTab === "saved" && (
+                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--agent-placement)]" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Error State or Results Grid */}
+          {error ? (
+            <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 sm:p-8 text-center space-y-4">
+              <p className="font-mono text-xs text-rose-700 dark:text-rose-300 font-semibold">{error}</p>
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="btn-secondary min-h-[44px] px-5 py-2 text-xs font-mono cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          ) : filteredEvents.length > 0 ? (
+            <section aria-label="Filtered Campus Events">
+              <h2 className="sr-only">
+                {activeTab === "registered" ? "Registered Passes" : "Saved Bookmarks"}
+              </h2>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredEvents.map((event) => (
+                  <EventCard
+                    key={event.id}
+                    id={event.id}
+                    title={event.title}
+                    description={event.description}
+                    venue={event.venue}
+                    category={event.category}
+                    event_datetime={event.event_datetime}
+                    isInitialRegistered={registeredEvents.some((e) => e.id === event.id)}
+                    isInitialSaved={savedEvents.some((e) => e.id === event.id)}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : (
+            <SparkyEmptyState
+              title={
+                search
+                  ? "No matching events found"
+                  : activeTab === "registered"
+                  ? "No Registered Passes Yet"
+                  : "No Bookmarked Sessions Yet"
+              }
+              description={
+                search
+                  ? "Try refining your search terms or view all campus events in the main catalog."
+                  : activeTab === "registered"
+                  ? "You have not reserved tickets for any events yet. Check out the event radar to get instant QR passes."
+                  : "Saved sessions allow you to shortlist talks and hackathons before committing."
+              }
+              actionLabel="Discover Campus Events"
+              actionHref="/agents/event/events"
+              agent="event"
+            />
+          )}
+        </div>
+      </Container>
+    </div>
   );
 }

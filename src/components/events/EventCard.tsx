@@ -7,6 +7,7 @@ import { RegistrationModal } from "./RegistrationModal";
 import { saveEvent } from "@/lib/api";
 import { SPRING_BOUNCE } from "@/lib/motion";
 import { useToast } from "@/components/ui/Toast";
+import { formatDateTime } from "@/utils/formatDate";
 
 export type EventCardProps = {
   id: number;
@@ -14,24 +15,13 @@ export type EventCardProps = {
   description: string;
   venue: string;
   category: string;
-  datetime: string;
+  event_datetime: string;
   isInitialSaved?: boolean;
   isInitialRegistered?: boolean;
   className?: string;
 };
 
-function formatDateTime(datetime: string) {
-  const parsedDate = new Date(datetime);
 
-  if (Number.isNaN(parsedDate.getTime())) {
-    return datetime;
-  }
-
-  return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(parsedDate);
-}
 
 export function EventCard({
   id,
@@ -39,7 +29,7 @@ export function EventCard({
   description,
   venue,
   category,
-  datetime,
+  event_datetime,
   isInitialSaved = false,
   isInitialRegistered = false,
   className = "",
@@ -56,7 +46,7 @@ export function EventCard({
 
     setIsSaving(true);
     try {
-      const response = await saveEvent({ userId: 0, eventId: id });
+      const response = await saveEvent({ eventId: id });
       if (response.success) {
         setIsSaved(response.saved);
         toast({
@@ -153,9 +143,12 @@ export function EventCard({
             </div>
             <div className="min-w-0">
               <span className="text-[var(--text-muted)] block">DATE & TIME</span>
-              <span className="font-semibold text-[var(--text-primary)] truncate block mt-0.5">
-                {formatDateTime(datetime)}
-              </span>
+              <time
+                dateTime={event_datetime}
+                className="font-semibold text-[var(--text-primary)] truncate block mt-0.5"
+              >
+                {formatDateTime(event_datetime)}
+              </time>
             </div>
           </div>
 

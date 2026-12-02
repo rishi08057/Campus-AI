@@ -172,7 +172,7 @@ export default function MyEventsPage() {
                     description={event.description}
                     venue={event.venue}
                     category={event.category}
-                    datetime={event.datetime}
+                    event_datetime={event.event_datetime}
                     isInitialRegistered={registeredEvents.some((e) => e.id === event.id)}
                     isInitialSaved={savedEvents.some((e) => e.id === event.id)}
                   />

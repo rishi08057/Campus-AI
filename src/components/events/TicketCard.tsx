@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import { formatDateTime } from "@/utils/formatDate";
 
 interface TicketCardProps {
   eventName: string;
   venue: string;
-  datetime: string;
+  event_datetime: string;
   userName: string;
   qrData: string;
   isLifted?: boolean;
@@ -14,20 +15,12 @@ interface TicketCardProps {
   className?: string;
 }
 
-function formatDateTime(datetime: string) {
-  const parsedDate = new Date(datetime);
-  if (Number.isNaN(parsedDate.getTime())) return datetime;
 
-  return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "full",
-    timeStyle: "short",
-  }).format(parsedDate);
-}
 
 export function TicketCard({
   eventName,
   venue,
-  datetime,
+  event_datetime,
   userName,
   qrData,
   isLifted = false,
@@ -130,7 +123,7 @@ export function TicketCard({
             SESSION DATE & TIME
           </div>
           <div className="font-mono text-xs font-bold text-[var(--text-primary)]">
-            {formatDateTime(datetime)}
+            {formatDateTime(event_datetime)}
           </div>
         </div>
 

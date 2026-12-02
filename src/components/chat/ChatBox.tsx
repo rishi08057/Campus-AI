@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import axios from "axios";
-import { apiClient } from "@/lib/api";
+import { apiClient, isAxiosError } from "@/lib/api";
 import { loadChatSession, saveChatSession } from "@/lib/chatStorage";
 import { ChatHistory } from "@/components/chat/ChatHistory";
 import { InputArea } from "@/components/chat/InputArea";
@@ -55,7 +54,7 @@ function normalizeAssistantResponse(data: ChatSuccessResponse | string | null): 
 }
 
 function readErrorMessage(error: unknown): string {
-  if (axios.isAxiosError<ChatErrorResponse>(error)) {
+  if (isAxiosError<ChatErrorResponse>(error)) {
     return (
       error.response?.data?.detail ??
       error.response?.data?.error ??
@@ -217,7 +216,10 @@ export function ChatBox({
               <AgentGlyph type={glyphType} size={18} color={`var(--agent-${glyphType})`} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--agent-event)] truncate">
+              <p
+                className="font-mono text-[10px] uppercase tracking-widest truncate"
+                style={{ color: `var(--agent-${glyphType})` }}
+              >
                 {subtitle || "EVENT AGENT // RAG INTELLIGENCE"}
               </p>
               <h2 className="mt-0.5 truncate text-base font-bold font-display text-[var(--text-primary)]">

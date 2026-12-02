@@ -2,11 +2,10 @@
 
 import React, { Suspense, useRef, useState } from "react";
 import Link from "next/link";
-import axios from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 
-import { login } from "@/lib/api";
+import { isAxiosError, login } from "@/lib/api";
 import { AgentGlyph, campusAgentColors, CampusAgentType } from "@/components/campus/AgentGlyphs";
 import { useToast } from "@/components/ui/Toast";
 
@@ -225,7 +224,7 @@ function LoginFormContent() {
       router.refresh();
     } catch (err: unknown) {
       let friendlyMessage = "An unexpected error occurred while signing in.";
-      if (axios.isAxiosError(err)) {
+      if (isAxiosError(err)) {
         const detail =
           (err.response?.data as { detail?: string } | undefined)?.detail;
         if (!err.response) {

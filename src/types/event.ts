@@ -4,11 +4,11 @@ export interface Event {
   description: string;
   venue: string;
   category: string;
-  datetime: string;
+  event_datetime: string;
 }
 
 export interface EventRegistration {
-  userId: number;
+  userId?: number;
   eventId: number;
 }
 
@@ -19,7 +19,7 @@ export interface EventRegistrationResponse {
 }
 
 export interface EventSave {
-  userId: number;
+  userId?: number;
   eventId: number;
 }
 

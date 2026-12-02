@@ -2,11 +2,10 @@
 
 import React, { useRef, useState } from "react";
 import Link from "next/link";
-import axios from "axios";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 
-import { signup } from "@/lib/api";
+import { isAxiosError, login, signup } from "@/lib/api";
 import { AgentGlyph, campusAgentColors, CampusAgentType } from "@/components/campus/AgentGlyphs";
 import { useToast } from "@/components/ui/Toast";
 
@@ -248,6 +247,8 @@ export default function SignupPage() {
         name: formData.fullName.trim(),
       });
 
+      await login(formData.email.trim(), formData.password);
+
       setSuccess(true);
       toast({
         title: "Account created",
@@ -255,13 +256,11 @@ export default function SignupPage() {
         variant: "success",
       });
 
-      setTimeout(() => {
-        router.push("/dashboard");
-        router.refresh();
-      }, 1500);
+      router.push("/dashboard");
+      router.refresh();
     } catch (err: unknown) {
       let friendlyMessage = "An unexpected error occurred while creating your account.";
-      if (axios.isAxiosError(err)) {
+      if (isAxiosError(err)) {
         const detail =
           (err.response?.data as { detail?: string } | undefined)?.detail;
         if (!err.response) {

@@ -110,14 +110,17 @@ export default function ProfilePage() {
               <div className="px-5 py-6 sm:px-8">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 mb-6">
                   <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-[var(--agent-event)] bg-[var(--agent-event)]/15 text-2xl font-bold font-display text-[var(--agent-event)] shadow-md">
-                    {profile.name.charAt(0)}
+                    {profile.name ? profile.name.charAt(0).toUpperCase() : "?"}
                   </div>
                   <div className="space-y-1 min-w-0">
                     <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-display text-[var(--text-primary)] break-words">
-                      {profile.name}
+                      {profile.name || "Student"}
                     </h1>
                     <p className="text-xs sm:text-sm text-[var(--text-secondary)] break-words">
-                      {profile.department} · <span className="font-mono font-semibold text-[var(--agent-event)]">Academic Year {profile.year}</span>
+                      {profile.department || "Undeclared Department"} ·{" "}
+                      <span className="font-mono font-semibold text-[var(--agent-event)]">
+                        {profile.year ? `Academic Year ${profile.year}` : "Academic Year Unset"}
+                      </span>
                     </p>
                   </div>
                 </div>

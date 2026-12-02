@@ -10,12 +10,14 @@ def get_profile(current_user: User = Depends(get_current_user)) -> UserProfile:
     """
     Get the authenticated user's profile information.
     """
-    # For now, we mix real user data with some default profile fields
-    # until we expand the User model with department, year, etc.
+    from ...utils import parse_user_interests
+    interests = parse_user_interests(current_user)
+
     return UserProfile(
         id=current_user.id,
-        name=current_user.name or "User",
-        department="Computer Science",  # Default for now
-        year="Junior (3rd Year)",       # Default for now
-        interests=["Artificial Intelligence", "Web Development"] # Default for now
+        name=current_user.name or "",
+        department=current_user.department or "",
+        year=current_user.year or "",
+        interests=interests
     )
+

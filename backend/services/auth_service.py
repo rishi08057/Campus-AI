@@ -3,9 +3,15 @@ from typing import Optional
 from jose import JWTError, jwt
 import bcrypt
 import os
+from ..logging_config import get_logger
+
+logger = get_logger("auth")
 
 # Configuration
-SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key-change-it-in-production")
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY environment variable must be set.")
+
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 1 day
 

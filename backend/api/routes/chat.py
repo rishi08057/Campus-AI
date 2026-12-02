@@ -1,20 +1,19 @@
-from fastapi import APIRouter, Depends
-import logging
+from fastapi import APIRouter, Depends, Request
+
+from ...logging_config import get_logger
 from sqlalchemy.orm import Session
-from ...agents.event_agent.prompt import EVENT_AGENT_PROMPT
 from ...schemas.chat import ChatRequest, ChatResponse
-from ...services.event_chat_service import generate_ai_response
+
 from ...database import get_db
 from ...models import (
     User,
     ChatSession,
     ChatMessage as DBChatMessage,
 )
-from ...services.rag_service import vector_service
 from ...dependencies import get_current_user
+from ...limiter import limiter
 
 router = APIRouter(prefix="/chat", tags=["chat"])
-
 
 def generate_chat_response(message: str) -> str:
     """Fallback response generator used when Gemini is unavailable."""
@@ -47,7 +46,9 @@ def generate_chat_response(message: str) -> str:
 
 
 @router.post("", response_model=ChatResponse)
-async def create_chat_reply(
+@limiter.limit("20/minute")
+def create_chat_reply(
+    request: Request,
     payload: ChatRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -119,22 +120,26 @@ async def create_chat_reply(
     # Load Previous History
     # --------------------------------------------------
 
-    db_history = (
-        db.query(DBChatMessage)
-        .filter(DBChatMessage.session_id == session_id)
-        .order_by(DBChatMessage.created_at.desc())
-        .offset(1)
-        .limit(10)
-        .all()
-    )
-
-    history_data = [
-        {
-            "role": msg.role,
-            "content": msg.content,
-        }
-        for msg in reversed(db_history)
-    ]
+    # Use frontend history as the source of truth, fallback to DB if empty
+    history_data = []
+    if payload.history:
+        history_data = [{"role": msg.role, "content": msg.content} for msg in payload.history]
+    else:
+        db_history = (
+            db.query(DBChatMessage)
+            .filter(DBChatMessage.session_id == session_id)
+            .order_by(DBChatMessage.created_at.desc())
+            .offset(1)
+            .limit(10)
+            .all()
+        )
+        history_data = [
+            {
+                "role": msg.role,
+                "content": msg.content,
+            }
+            for msg in reversed(db_history)
+        ]
 
     # --------------------------------------------------
     # RAG + Gemini
@@ -143,7 +148,7 @@ async def create_chat_reply(
     try:
         from ...agents.router import AgentRouter
 
-        ai_reply = await AgentRouter.route(
+        ai_reply = AgentRouter.route(
             agent_type=payload.agent_type,
             message=message,
             history=history_data,
@@ -169,7 +174,7 @@ async def create_chat_reply(
         )
 
     except Exception as exc:
-        logging.exception(
+        get_logger("chat").exception(
             "AI service error: %s",
             exc,
         )

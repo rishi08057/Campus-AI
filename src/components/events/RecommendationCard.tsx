@@ -6,6 +6,7 @@ import { getRecommendationLabel } from "@/types/recommendation";
 import { RegistrationModal } from "./RegistrationModal";
 import { saveEvent } from "@/lib/api";
 import { useToast } from "@/components/ui/Toast";
+import { formatDateTime } from "@/utils/formatDate";
 
 export type RecommendationCardProps = {
   recommendation: Recommendation;
@@ -14,18 +15,7 @@ export type RecommendationCardProps = {
   isInitialSaved?: boolean;
 };
 
-function formatDateTime(datetime: string) {
-  const parsedDate = new Date(datetime);
 
-  if (Number.isNaN(parsedDate.getTime())) {
-    return datetime;
-  }
-
-  return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(parsedDate);
-}
 
 export function RecommendationCard({
   recommendation,
@@ -51,7 +41,7 @@ export function RecommendationCard({
     e.preventDefault();
     setIsSaving(true);
     try {
-      const response = await saveEvent({ userId: 0, eventId: event.id });
+      const response = await saveEvent({ eventId: event.id });
       if (response.success) {
         setIsSaved(response.saved);
         toast({
@@ -118,7 +108,12 @@ export function RecommendationCard({
               <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                 SCHEDULE
               </span>
-              <p className="mt-0.5 font-mono text-[var(--text-secondary)]">{formatDateTime(event.datetime)}</p>
+              <time
+                dateTime={event.event_datetime}
+                className="mt-0.5 block font-mono text-[var(--text-secondary)]"
+              >
+                {formatDateTime(event.event_datetime)}
+              </time>
             </div>
           </div>
         </div>

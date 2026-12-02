@@ -7,6 +7,7 @@ import { AgentGlyph } from "@/components/campus/AgentGlyphs";
 import { useReducedMotionSafe } from "@/components/campus/fx/useReducedMotionSafe";
 import { siteConfig } from "@/lib/siteConfig";
 import { useToast } from "@/components/ui/Toast";
+import { AgentChatWorkspace } from "@/components/chat/AgentChatWorkspace";
 
 type BreathPhase = "Inhale" | "Hold" | "Exhale";
 
@@ -15,6 +16,40 @@ const PHASE_COLORS: Record<BreathPhase, { color: string; bg: string; text: strin
   Hold: { color: "#0EA5E9", bg: "rgba(14, 165, 233, 0.12)", text: "text-sky-500" },
   Exhale: { color: "#F43F5E", bg: "rgba(244, 63, 94, 0.12)", text: "text-rose-500" },
 };
+
+const HEALTH_QUICK_ACTIONS = [
+  {
+    label: "Stress Management",
+    prompt: "How can I manage exam stress and academic anxiety effectively?",
+  },
+  {
+    label: "Sleep Tips",
+    prompt:
+      "What are some practical tips for improving sleep quality and maintaining a sleep schedule as a student?",
+  },
+  {
+    label: "Healthy Eating",
+    prompt: "Can you suggest quick, healthy, and budget-friendly meals for a college student?",
+  },
+  {
+    label: "Exercise",
+    prompt: "What is a simple, effective exercise routine I can follow in a dorm room or campus gym?",
+  },
+  {
+    label: "Mental Wellness",
+    prompt:
+      "What are some simple mindfulness practices to reduce daily stress and maintain mental wellness?",
+  },
+  {
+    label: "Campus Clinic",
+    prompt: "Where is the campus medical clinic located, and what are their operating hours?",
+  },
+  {
+    label: "Emergency Guidance",
+    prompt:
+      "What should I do in case of a health emergency on campus, and whom should I contact?",
+  },
+];
 
 export default function HealthAgentPage() {
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
@@ -229,13 +264,13 @@ export default function HealthAgentPage() {
         color: "var(--text-primary)",
       }}
     >
-      <Container>
-        <div className="space-y-7">
+      <Container size="wide">
+        <div className="space-y-8">
           {/* Header */}
           <div className="border-b border-[var(--border-default)] pb-6 space-y-2">
             <div className="inline-flex items-center gap-2 font-mono text-xs text-[var(--agent-health)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--agent-health)] animate-pulse" />
-              <span>HEALTH & WELLNESS AGENT · CONFIDENTIAL SANCTUARY</span>
+              <span>HEALTH &amp; WELLNESS AGENT · CONFIDENTIAL SANCTUARY</span>
             </div>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
@@ -243,7 +278,7 @@ export default function HealthAgentPage() {
                   <AgentGlyph type="health" size={22} color="var(--agent-health)" />
                 </div>
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold tracking-tight text-[var(--text-primary)] break-words">
-                  Health & Wellness Sanctuary
+                  Health &amp; Wellness Sanctuary
                 </h1>
               </div>
 
@@ -252,18 +287,28 @@ export default function HealthAgentPage() {
                 onClick={() => setIsImmersiveMode(true)}
                 className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-[var(--agent-health)]/40 bg-[var(--agent-health)]/10 px-4 py-2 font-mono text-xs font-semibold text-[var(--agent-health)] hover:bg-[var(--agent-health)]/20 transition cursor-pointer self-start sm:self-auto shrink-0"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                 </svg>
                 <span>Immersive Breathing Mode</span>
               </button>
             </div>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-2xl">
-              100% confidential student care. Access frequency-calibrated relaxation soundscapes, guided box breathing, and campus wellness consultations.
+              100% confidential student care. Consult the AI wellness guide, practice guided box breathing, or launch calming soundscapes.
             </p>
           </div>
 
-          {/* Interactive Tools Grid */}
+          {/* Wellness AI Chat Terminal */}
+          <AgentChatWorkspace
+            agentType="health"
+            title="Health Agent"
+            subtitle="HEALTH AGENT // WELLNESS & CARE GUIDANCE"
+            emptySubtitle="Ask about wellness, stress management, nutrition, sleep, campus health services, and healthy student habits."
+            placeholder="Ask about stress relief, sleep habits, nutrition, or campus clinic hours..."
+            quickActions={HEALTH_QUICK_ACTIONS}
+          />
+
+          {/* Interactive Sanctuary Tools Grid */}
           <div className="grid gap-6 lg:grid-cols-12 items-stretch">
             {/* Audio Relaxation Synthesizer */}
             <div className="rounded-2xl surface border border-[var(--border-default)] p-6 sm:p-7 lg:col-span-7 flex flex-col justify-between space-y-6 shadow-sm min-w-0">

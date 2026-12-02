@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { Container } from "@/components/ui/Container";
-import { apiClient, getRegisteredEvents, getSavedEvents } from "@/lib/api";
+import { getEvents, getRegisteredEvents, getSavedEvents } from "@/lib/api";
 import { Event as EventType } from "@/types/event";
 import { SearchBar } from "@/components/events/SearchBar";
 import { EventFilters } from "@/components/events/EventFilters";
@@ -31,23 +31,17 @@ export default function EventsPage() {
 
     async function loadEvents() {
       try {
-        const token = typeof document !== "undefined" && document.cookie.includes("token=");
-        const promises: Promise<unknown>[] = [apiClient.get<EventType[]>("/events")];
-
-        if (token) {
-          promises.push(getSavedEvents());
-          promises.push(getRegisteredEvents());
-        }
-
-        const results = await Promise.all(promises);
-        const eventsRes = results[0] as { data?: EventType[] };
-        const savedRes = results[1] as EventType[] | undefined;
-        const registeredRes = results[2] as EventType[] | undefined;
+        const isLoggedIn = typeof document !== "undefined" && document.cookie.includes("logged_in=true");
+        const [eventsRes, savedRes, registeredRes] = await Promise.all([
+          getEvents(0, 100),
+          isLoggedIn ? getSavedEvents() : Promise.resolve(undefined),
+          isLoggedIn ? getRegisteredEvents() : Promise.resolve(undefined),
+        ]);
 
         if (!active) return;
 
-        setEvents(eventsRes.data || []);
-        if (token && savedRes && registeredRes) {
+        setEvents(eventsRes || []);
+        if (isLoggedIn && savedRes && registeredRes) {
           setSavedEventIds(savedRes.map((e) => e.id));
           setRegisteredEventIds(registeredRes.map((e) => e.id));
         }

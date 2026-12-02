@@ -28,6 +28,16 @@ export function QRScanner({
   const [cameraIssue, setCameraIssue] = useState<string | null>(null);
   const [retryTick, setRetryTick] = useState(0);
 
+  const onScanSuccessRef = useRef(onScanSuccess);
+  const onScanFailureRef = useRef(onScanFailure);
+  const onCameraErrorRef = useRef(onCameraError);
+
+  useEffect(() => {
+    onScanSuccessRef.current = onScanSuccess;
+    onScanFailureRef.current = onScanFailure;
+    onCameraErrorRef.current = onCameraError;
+  }, [onScanSuccess, onScanFailure, onCameraError]);
+
   useEffect(() => {
     let active = true;
 
@@ -37,7 +47,7 @@ export function QRScanner({
           "Camera scanning is unavailable in this browser context (requires HTTPS or camera hardware). Use manual simulation below.";
         if (active) {
           setCameraIssue(msg);
-          onCameraError?.(msg);
+          onCameraErrorRef.current?.(msg);
         }
         return;
       }
@@ -52,7 +62,7 @@ export function QRScanner({
             const deniedMsg =
               "Camera permission is blocked. Enable camera access in browser site settings, then click Retry Camera.";
             setCameraIssue(deniedMsg);
-            onCameraError?.(deniedMsg);
+            onCameraErrorRef.current?.(deniedMsg);
             return;
           }
         } catch {
@@ -73,7 +83,7 @@ export function QRScanner({
 
       scannerRef.current.render(
         (decodedText) => {
-          onScanSuccess(decodedText);
+          onScanSuccessRef.current(decodedText);
         },
         (errorMessage) => {
           if (
@@ -83,9 +93,9 @@ export function QRScanner({
             const msg =
               "Camera permission was denied or no camera was detected. Allow camera access or use the fallback test controls below.";
             setCameraIssue(msg);
-            onCameraError?.(msg);
+            onCameraErrorRef.current?.(msg);
           }
-          if (onScanFailure) onScanFailure(errorMessage);
+          if (onScanFailureRef.current) onScanFailureRef.current(errorMessage);
         }
       );
     }
@@ -101,7 +111,7 @@ export function QRScanner({
         scannerRef.current = null;
       }
     };
-  }, [fps, qrbox, aspectRatio, disableFlip, onScanSuccess, onScanFailure, onCameraError, retryTick]);
+  }, [fps, qrbox, aspectRatio, disableFlip, retryTick]);
 
   const handleRetryCamera = () => {
     setCameraIssue(null);

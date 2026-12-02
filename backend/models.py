@@ -6,6 +6,7 @@ from sqlalchemy import (
     ForeignKey,
     Text,
     UniqueConstraint,
+    Boolean,
 )
 from sqlalchemy.orm import relationship
 from datetime import datetime, timezone
@@ -24,9 +25,10 @@ class User(Base):
     department = Column(String)
     year = Column(String)
     interests = Column(Text)
+    is_admin = Column(Boolean, default=False)
 
     created_at = Column(
-        DateTime,
+        DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
     )
 
@@ -57,10 +59,10 @@ class Event(Base):
     description = Column(Text)
     venue = Column(String)
     category = Column(String)
-    datetime = Column(DateTime)
+    event_datetime = Column(DateTime(timezone=True))
 
     created_at = Column(
-        DateTime,
+        DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
     )
 
@@ -97,7 +99,7 @@ class Registration(Base):
     )
 
     registered_at = Column(
-        DateTime,
+        DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
     )
 
@@ -149,11 +151,11 @@ class Ticket(Base):
 
     qr_code_url = Column(String)
 
-    is_checked_in = Column(Integer, default=0)  # 0 = false, 1 = true
-    check_in_time = Column(DateTime, nullable=True)
+    is_checked_in = Column(Boolean, default=False)
+    check_in_time = Column(DateTime(timezone=True), nullable=True)
 
     created_at = Column(
-        DateTime,
+        DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
     )
 
@@ -183,7 +185,7 @@ class SavedEvent(Base):
     )
 
     saved_at = Column(
-        DateTime,
+        DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
     )
 
@@ -224,7 +226,7 @@ class ChatSession(Base):
     )
 
     created_at = Column(
-        DateTime,
+        DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
     )
 
@@ -248,6 +250,7 @@ class ChatMessage(Base):
     session_id = Column(
         String,
         ForeignKey("chat_sessions.id"),
+        nullable=False,
         index=True,
     )
 
@@ -255,7 +258,7 @@ class ChatMessage(Base):
     content = Column(Text)
 
     created_at = Column(
-        DateTime,
+        DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
     )
 

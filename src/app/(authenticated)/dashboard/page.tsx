@@ -10,6 +10,7 @@ import { UserProfile } from "@/types/user";
 import { Event } from "@/types/event";
 import { Recommendation } from "@/types/recommendation";
 import { AgentGlyph, campusAgentColors, CampusAgentType } from "@/components/campus/AgentGlyphs";
+import { formatDateTime } from "@/utils/formatDate";
 import { TiltCard } from "@/components/campus/fx/TiltCard";
 import { SpotlightCard } from "@/components/campus/fx/SpotlightCard";
 import { Odometer } from "@/components/campus/fx/Odometer";
@@ -295,7 +296,7 @@ export default function DashboardPage() {
                       {primaryTicket.title}
                     </h2>
                     <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
-                      Venue: {primaryTicket.venue} • {primaryTicket.datetime}
+                      Venue: {primaryTicket.venue} • {formatDateTime(primaryTicket.event_datetime)}
                     </p>
                   </div>
 

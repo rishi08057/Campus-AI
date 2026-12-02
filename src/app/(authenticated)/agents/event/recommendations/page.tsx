@@ -35,8 +35,7 @@ export default function RecommendationsPage() {
   useEffect(() => {
     const fetchRecommendations = async () => {
       try {
-        const token = typeof document !== "undefined" && document.cookie.includes("token=");
-
+        const token = typeof document !== "undefined" && document.cookie.includes("logged_in=true");
         const promises: [Promise<Recommendation[]>, Promise<Event[]>?, Promise<Event[]>?] = [
           getRecommendations(),
         ];

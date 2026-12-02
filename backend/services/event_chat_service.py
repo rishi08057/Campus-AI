@@ -1,16 +1,12 @@
 import os
-import asyncio
-import logging
-from typing import Optional, List, Any
+from typing import Optional, List
 
-from google import genai
 from google.genai import types
 
-logger = logging.getLogger("backend.ai_service")
+from ..logging_config import get_logger
+from .gemini_client import get_gemini_client
 
-
-def _get_api_key() -> Optional[str]:
-    return os.getenv("GEMINI_API_KEY")
+logger = get_logger("gemini")
 
 
 def _get_model_name() -> str:
@@ -22,12 +18,7 @@ def _call_gemini(
     history: Optional[List[dict]] = None,
     system_prompt: Optional[str] = None,
 ) -> str:
-    api_key = _get_api_key()
-
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY not found")
-
-    client = genai.Client(api_key=api_key)
+    client = get_gemini_client()
 
     # Convert history to Gemini format (role mapping)
     contents = []
@@ -45,7 +36,7 @@ def _call_gemini(
             system_instruction=system_prompt,
         )
 
-    print(f"Sending request to Gemini ({len(contents)} messages)...")
+    logger.info("Gemini request sent (%d messages)", len(contents))
 
     response = client.models.generate_content(
         model=_get_model_name(),
@@ -53,18 +44,17 @@ def _call_gemini(
         config=config,
     )
 
-    print("Received response from Gemini")
+    logger.info("Gemini responded")
 
     return response.text or ""
 
 
-async def generate_ai_response(
+def generate_ai_response(
     message: str,
     history: Optional[List[dict]] = None,
     system_prompt: Optional[str] = None,
 ) -> str:
-    return await asyncio.to_thread(
-        _call_gemini,
+    return _call_gemini(
         message,
         history,
         system_prompt,

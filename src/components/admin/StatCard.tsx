@@ -14,16 +14,16 @@ interface StatCardProps {
 export function StatCard({ title, value, icon, trend, description }: StatCardProps) {
   return (
     <div className="group relative overflow-hidden rounded-2xl border border-[var(--border-default)] surface p-6 transition-all duration-300 hover:border-[var(--border-hover)] sm:p-7 text-[var(--text-primary)] shadow-md">
-      <div className="flex items-start justify-between">
-        <div className="space-y-2">
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-2 min-w-0">
           <p className="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
             {title}
           </p>
-          <h2 className="font-display text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)] break-words">
             {value}
           </h2>
         </div>
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--border-default)] surface-elevated text-violet-600 group-hover:border-violet-500/50 transition-colors shadow-xs">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--border-default)] surface-elevated text-violet-600 group-hover:border-violet-500/50 transition-colors shadow-xs">
           {icon}
         </div>
       </div>

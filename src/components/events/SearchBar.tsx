@@ -17,6 +17,23 @@ export function SearchBar({
   onClear,
   isLoading = false,
 }: SearchBarProps) {
+  const [prevValue, setPrevValue] = React.useState(value);
+  const [localValue, setLocalValue] = React.useState(value);
+
+  if (value !== prevValue) {
+    setPrevValue(value);
+    setLocalValue(value);
+  }
+
+  React.useEffect(() => {
+    const handler = setTimeout(() => {
+      if (localValue !== value) {
+        onChange(localValue);
+      }
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [localValue, onChange, value]);
+
   return (
     <div className="relative flex w-full items-center gap-3 rounded-2xl border border-[var(--border-default)] surface px-4 py-3 transition-colors focus-within:border-[var(--agent-event)] focus-within:ring-1 focus-within:ring-[var(--agent-event)]/30 hover:border-[var(--border-hover)] sm:px-5 sm:py-3.5 shadow-sm">
       <span className="flex-shrink-0 text-[var(--agent-event)]" aria-hidden="true">
@@ -29,17 +46,18 @@ export function SearchBar({
       <input
         type="search"
         aria-label={placeholder}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
+        value={localValue}
+        onChange={(event) => setLocalValue(event.target.value)}
         placeholder={placeholder}
         disabled={isLoading}
         className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-60 font-sans"
       />
 
-      {value && (
+      {localValue && (
         <button
           type="button"
           onClick={() => {
+            setLocalValue("");
             onChange("");
             onClear?.();
           }}

@@ -1,5 +1,5 @@
-from .event_agent.service import EventAgentService
-from .support_agent.service import SupportAgentService
+from fastapi import HTTPException
+from .config import AGENTS
 
 class AgentRouter:
     """
@@ -7,13 +7,12 @@ class AgentRouter:
     """
 
     @staticmethod
-    async def route(agent_type: str, message: str, history: list[dict]) -> str:
+    def route(agent_type: str, message: str, history: list[dict]) -> str:
         """
         Routes the message and history to the agent specified by agent_type.
-        Defaults to EventAgentService if agent_type is unrecognized.
         """
-        if agent_type == "support":
-            return await SupportAgentService.get_response(message, history)
+        agent = AGENTS.get(agent_type)
+        if not agent:
+            raise HTTPException(status_code=400, detail=f"Invalid agent_type: {agent_type}")
         
-        # Default to Event Agent
-        return await EventAgentService.get_response(message, history)
+        return agent.get_response(message, history)

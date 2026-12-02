@@ -1,13 +1,23 @@
+import os
+import json
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-# Load environment variables from .env
+# --------------------------------------------------
+# Load Environment Variables
+# --------------------------------------------------
+
 try:
     from dotenv import load_dotenv
-    load_dotenv()
+
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    load_dotenv(os.path.join(BASE_DIR, ".env"))
 except Exception:
     pass
 
+from .logging_config import setup_logging, get_logger
 from .config import get_cors_origins
 from .api.routes.chat import router as chat_router
 from .api.routes.events import router as events_router
@@ -19,109 +29,180 @@ from .api.routes.auth import router as auth_router
 from .api.routes.tickets import router as tickets_router
 from .api.routes.admin import router as admin_router
 
-from .database import (
-    engine,
-    Base,
-    SessionLocal,
-)
-
+from .database import SessionLocal, engine
 from .models import Event
-from . import models
+from .limiter import limiter
 
-from .services.rag_service import vector_service
-
-# --------------------------------------------------
-# Create Database Tables
-# --------------------------------------------------
-
-Base.metadata.create_all(bind=engine)
+from slowapi.errors import RateLimitExceeded
+from slowapi import _rate_limit_exceeded_handler
 
 # --------------------------------------------------
-# Load Events + Index into ChromaDB
+# Initialise logging (once, before anything else logs)
 # --------------------------------------------------
 
-try:
+logger = setup_logging()
+
+# --------------------------------------------------
+# Lifespan
+# --------------------------------------------------
+
+def _print_banner(status: dict[str, str], port: str) -> None:
+    """Print a concise startup summary."""
+    import sys
+
+    lines = [
+        "",
+        "--------------------------------------------------",
+        "CampusAI Backend Started",
+        "",
+    ]
+    for label, value in status.items():
+        lines.append(f"  {label:<16}{value}")
+    lines.append("")
+    lines.append(f"  Listening on   http://127.0.0.1:{port}")
+    lines.append("--------------------------------------------------")
+    lines.append("")
+    text = "\n".join(lines) + "\n"
+    # Write via buffer to avoid Windows cp1252 encoding errors with emoji/unicode
+    try:
+        sys.stdout.buffer.write(text.encode("utf-8"))
+        sys.stdout.buffer.flush()
+    except Exception:
+        # Ultimate fallback: strip non-ascii
+        sys.stdout.write(text.encode("ascii", errors="replace").decode("ascii"))
+        sys.stdout.flush()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if os.getenv("TESTING") == "1":
+        yield
+        return
+
+    status: dict[str, str] = {}
     db = SessionLocal()
 
-    events = db.query(Event).all()
-
-    if not events:
-        from .data.mock_events import MOCK_EVENTS
-
-        print("Database empty. Loading mock events...")
-
-        for event in MOCK_EVENTS:
-            db.add(
-                Event(
-                    id=event.id,
-                    title=event.title,
-                    description=event.description,
-                    venue=event.venue,
-                    category=event.category,
-                    datetime=event.datetime,
-                )
-            )
-
-        db.commit()
-
-        events = db.query(Event).all()
-
-    print(f"Found {len(events)} events")
-
-    vector_service.upsert_events(events)
-
-    print(f"Indexed {len(events)} events into ChromaDB")
-
-except Exception as e:
-    print(f"Warning: Could not index events: {e}")
-
-# --------------------------------------------------
-# Load Support Documents + Index into ChromaDB
-# --------------------------------------------------
-try:
-    import json
-    import os
-    from .services.support_vector_service import support_vector_service
-
-    support_dir = os.path.join(os.path.dirname(__file__), "data", "support")
-    support_docs = []
-
-    if os.path.exists(support_dir):
-        for filename in ["attendance.json", "exams.json", "faculty.json", "rooms.json"]:
-            filepath = os.path.join(support_dir, filename)
-            if os.path.exists(filepath):
-                with open(filepath, "r", encoding="utf-8") as f:
-                    docs = json.load(f)
-                    support_docs.extend(docs)
-        
-        if support_docs:
-            print(f"Found {len(support_docs)} support documents")
-            support_vector_service.index_documents(support_docs)
-            print(f"Indexed {len(support_docs)} support documents into ChromaDB")
-        else:
-            print("Warning: No support documents found in support JSON files.")
-    else:
-        print(f"Warning: Support data directory {support_dir} does not exist.")
-
-except Exception as e:
-    print(f"Warning: Could not index support documents: {e}")
-
-finally:
     try:
-        db.close()
-    except Exception:
-        pass
+        # ---------- Database ----------
+        engine.connect().close()
+        status["Database"] = "OK  Connected"
+    except Exception as exc:
+        status["Database"] = f"FAIL {exc}"
+        logger.exception("Database connection failed")
 
+    try:
+        from .agents.config import (
+            event_vector_service,
+            support_vector_service,
+            placement_vector_service,
+            health_vector_service,
+        )
+
+        # ---------- Events ----------
+        events = db.query(Event).all()
+        status["Events"] = f"OK  {len(events)} loaded"
+
+        if event_vector_service.collection.count() == 0:
+            event_vector_service.upsert_events(events)
+            status["Chroma"] = "OK  Indexed"
+        else:
+            status["Chroma"] = "OK  Indexed"
+
+        # ---------- JSON Knowledge Bases ----------
+
+        def _index_json(directory: str, files: list[str], v_service, label: str):
+            dir_path = os.path.join(os.path.dirname(__file__), "data", directory)
+            all_docs: list = []
+
+            if not os.path.exists(dir_path):
+                status[label] = "WARN Dir missing"
+                return
+
+            for filename in files:
+                filepath = os.path.join(dir_path, filename)
+                if os.path.exists(filepath):
+                    with open(filepath, "r", encoding="utf-8") as f:
+                        all_docs.extend(json.load(f))
+
+            if not all_docs:
+                status[label] = "WARN No docs"
+                return
+
+            if v_service.collection.count() == 0:
+                v_service.index_documents(all_docs)
+
+            status[label] = "OK  Ready"
+
+        _index_json(
+            "support",
+            ["attendance.json", "exams.json", "faculty.json", "rooms.json"],
+            support_vector_service,
+            "Support DB",
+        )
+
+        _index_json(
+            "placement",
+            [
+                "companies.json", "interviews.json", "resume.json",
+                "coding.json", "aptitude.json", "career.json",
+            ],
+            placement_vector_service,
+            "Placement DB",
+        )
+
+        _index_json(
+            "health",
+            [
+                "wellness.json", "nutrition.json", "exercise.json",
+                "mental_health.json", "sleep.json", "campus_health.json",
+                "emergency.json",
+            ],
+            health_vector_service,
+            "Health DB",
+        )
+
+        # ---------- Gemini ----------
+        status["Gemini"] = "OK  Ready"
+
+    except Exception as e:
+        logger.exception("Startup indexing failed: %s", e)
+
+    finally:
+        db.close()
+
+    port = os.getenv("PORT", "8000")
+    _print_banner(status, port)
+
+    yield
 
 # --------------------------------------------------
-# FastAPI Application Factory
+# App Factory
 # --------------------------------------------------
 
 def create_app() -> FastAPI:
 
+    def check_env():
+        required = ["SECRET_KEY", "GEMINI_API_KEY", "DATABASE_URL"]
+        missing = [v for v in required if not os.getenv(v)]
+
+        if missing:
+            raise RuntimeError(
+                f"Missing required environment variables: {', '.join(missing)}"
+            )
+
+    check_env()
+
     app = FastAPI(
-        title="CampusAI Backend",
+        title="Campus-AI API",
+        description="Backend API for Campus-AI platform",
         version="0.1.0",
+        lifespan=lifespan,
+    )
+
+    app.state.limiter = limiter
+    app.add_exception_handler(
+        RateLimitExceeded,
+        _rate_limit_exceeded_handler,
     )
 
     app.add_middleware(
